@@ -144,12 +144,26 @@ class DatabaseStorage implements IStorage {
   }
 
   async updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string }): Promise<User | undefined> {
+    const updateData: Record<string, any> = {
+      profileCompleted: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    if (data.firstName !== undefined && data.firstName !== "") {
+      updateData.firstName = data.firstName;
+    }
+    if (data.lastName !== undefined && data.lastName !== "") {
+      updateData.lastName = data.lastName;
+    }
+    if (data.email !== undefined && data.email !== "") {
+      updateData.email = data.email;
+    }
+    if (data.phone !== undefined && data.phone !== "") {
+      updateData.phone = data.phone;
+    }
+
     const [user] = await db.update(users)
-      .set({
-        ...data,
-        profileCompleted: new Date(),
-        updatedAt: new Date(),
-      })
+      .set(updateData)
       .where(eq(users.id, userId))
       .returning();
     return user;

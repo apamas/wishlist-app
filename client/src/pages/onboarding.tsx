@@ -35,7 +35,12 @@ export default function Onboarding() {
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: ProfileFormData) => {
-      return apiRequest("PATCH", "/api/users/profile", data);
+      const payload: Partial<ProfileFormData> = {};
+      if (data.firstName?.trim()) payload.firstName = data.firstName.trim();
+      if (data.lastName?.trim()) payload.lastName = data.lastName.trim();
+      if (data.email?.trim()) payload.email = data.email.trim();
+      if (data.phone?.trim()) payload.phone = data.phone.trim();
+      return apiRequest("PATCH", "/api/users/profile", payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });

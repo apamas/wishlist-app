@@ -279,11 +279,15 @@ export async function registerRoutes(
       const userId = req.user.claims.sub;
       const { firstName, lastName, email, phone } = req.body;
 
+      if (!firstName && !lastName && !email && !phone) {
+        return res.status(400).json({ message: "At least one field must be provided" });
+      }
+
       const user = await storage.updateUserProfile(userId, {
-        firstName,
-        lastName,
-        email,
-        phone,
+        firstName: firstName || undefined,
+        lastName: lastName || undefined,
+        email: email || undefined,
+        phone: phone || undefined,
       });
 
       if (!user) {
