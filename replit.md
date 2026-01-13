@@ -1,0 +1,82 @@
+# Wishlist App
+
+## Overview
+
+A full-stack wishlist web application that enables users to create, manage, and share wishlists with friends and family. The app features sustainability insights powered by AI, gift purchase coordination to prevent duplicate gifts, and support for categorizing items as products, experiences, or second-hand goods.
+
+Key features:
+- User authentication via Replit Auth (OpenID Connect)
+- Single wishlist per user with shareable token-based links
+- Item management with sustainability tracking (materials, new vs second-hand)
+- AI-powered sustainability insights using OpenAI API
+- Anonymous gift purchase coordination for shared wishlist viewers
+- Mobile-first responsive design with dark/light theme support
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **Routing**: Wouter (lightweight client-side router)
+- **State Management**: TanStack React Query for server state caching and synchronization
+- **Styling**: Tailwind CSS with shadcn/ui component library (New York style)
+- **Build Tool**: Vite with path aliases (@/ for client/src, @shared/ for shared)
+
+The frontend follows a mobile-first design approach with consistent spacing units and a clean, utility-focused interface inspired by Apple HIG and Material Design principles.
+
+### Backend Architecture
+- **Runtime**: Node.js with Express
+- **API Style**: RESTful endpoints under /api prefix
+- **Database ORM**: Drizzle ORM with PostgreSQL
+- **Session Management**: express-session with connect-pg-simple for PostgreSQL-backed sessions
+
+The server uses a modular structure with routes defined in server/routes.ts and database operations abstracted through a storage layer in server/storage.ts.
+
+### Authentication
+- **Provider**: Replit Auth using OpenID Connect
+- **Session Storage**: PostgreSQL-backed sessions via connect-pg-simple
+- **User Data**: Stored in users table with auto-generated UUIDs
+
+Authentication is handled through passport.js with OIDC strategy, providing secure session-based authentication.
+
+### Data Storage
+- **Database**: PostgreSQL (provisioned via Replit)
+- **Schema Location**: shared/schema.ts using Drizzle ORM definitions
+- **Migrations**: Managed via drizzle-kit with output to /migrations directory
+
+Core tables:
+- users: User accounts from Replit Auth
+- sessions: Session storage for authentication
+- wishlists: User wishlists with unique share tokens
+- items: Wishlist items with sustainability metadata
+- purchases: Gift purchase tracking for coordination
+
+### AI Integration
+- **Provider**: OpenAI API (via Replit AI Integrations)
+- **Purpose**: Generate sustainability insights for wishlist items
+- **Fallback**: Rule-based insights when AI is unavailable
+
+The AI feature is non-blocking; the app functions fully without AI responses. Insights are cached on items to reduce API calls.
+
+## External Dependencies
+
+### Third-Party Services
+- **OpenAI API**: Sustainability insights generation (gpt model via Replit AI Integrations)
+- **Replit Auth**: User authentication via OpenID Connect
+- **PostgreSQL**: Primary database (DATABASE_URL environment variable)
+
+### Environment Variables Required
+- `DATABASE_URL`: PostgreSQL connection string
+- `SESSION_SECRET`: Secret for session encryption
+- `AI_INTEGRATIONS_OPENAI_API_KEY`: OpenAI API key via Replit
+- `AI_INTEGRATIONS_OPENAI_BASE_URL`: OpenAI base URL via Replit
+- `ISSUER_URL`: Replit OIDC issuer (defaults to https://replit.com/oidc)
+- `REPL_ID`: Replit environment identifier
+
+### Key NPM Dependencies
+- Frontend: React, TanStack Query, wouter, react-hook-form, zod, shadcn/ui components
+- Backend: Express, Drizzle ORM, passport, openid-client, connect-pg-simple
+- Shared: Zod for validation, drizzle-zod for schema-to-validation generation

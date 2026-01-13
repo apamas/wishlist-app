@@ -1,16 +1,278 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
+import { insertItemSchema, insertPurchaseSchema, updateItemSchema, type Category, type SustainabilityInsight } from "@shared/schema";
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
+
+function getRuleBasedInsight(category: Category, isNew: boolean): SustainabilityInsight {
+  if (category === "experience") {
+    return {
+      impactLevel: "low",
+      explanation: "Experiences typically have a lower environmental impact than physical products as they don't require manufacturing, shipping, or packaging.",
+    };
+  }
+  if (category === "secondhand" || !isNew) {
+    return {
+      impactLevel: "low",
+      explanation: "Second-hand items extend product lifecycles and reduce demand for new manufacturing, significantly lowering environmental impact.",
+    };
+  }
+  return {
+    impactLevel: "medium",
+    explanation: "Physical products have varying environmental impacts depending on materials, manufacturing processes, and shipping distances.",
+  };
+}
+
+async function generateAIInsight(item: {
+  name: string;
+  category: string;
+  material?: string | null;
+  brand?: string | null;
+  isNew?: boolean | null;
+}): Promise<SustainabilityInsight> {
+  try {
+    const prompt = `You are a sustainability expert. Analyze the environmental impact of this wishlist item and provide helpful, non-judgmental insights.
+
+Item: ${item.name}
+Category: ${item.category}
+Material: ${item.material || "Unknown"}
+Brand: ${item.brand || "Unknown"}
+New or Second-hand: ${item.isNew !== false ? "New" : "Open to second-hand"}
+
+Provide a JSON response with:
+1. "impactLevel": "low", "medium", or "high"
+2. "explanation": A brief, informational explanation (2-3 sentences max) about the sustainability considerations
+3. "alternatives": An array of 1-2 more sustainable alternatives if applicable (empty array if none)
+
+Be informational and helpful, not judgmental. Focus on empowering the user with knowledge.`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content: prompt }],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 500,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) throw new Error("No response from AI");
+
+    const parsed = JSON.parse(content);
+    return {
+      impactLevel: parsed.impactLevel || "medium",
+      explanation: parsed.explanation || "Unable to generate sustainability insights.",
+      alternatives: parsed.alternatives || [],
+      cachedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    console.error("AI insight generation failed:", error);
+    return getRuleBasedInsight(item.category as Category, item.isNew !== false);
+  }
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  await setupAuth(app);
+  registerAuthRoutes(app);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/wishlist", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      let wishlist = await storage.getWishlistByUserId(userId);
+      
+      if (!wishlist) {
+        wishlist = await storage.createWishlist({
+          userId,
+          title: "My Wishlist",
+        });
+      }
+
+      const wishlistItems = await storage.getItemsByWishlistId(wishlist.id);
+      const itemIds = wishlistItems.map(item => item.id);
+      const purchasesList = await storage.getPurchasesByItemIds(itemIds);
+      const purchasedItemIds = purchasesList.map(p => p.itemId);
+
+      res.json({
+        ...wishlist,
+        items: wishlistItems,
+        purchasedItemIds,
+      });
+    } catch (error) {
+      console.error("Error fetching wishlist:", error);
+      res.status(500).json({ message: "Failed to fetch wishlist" });
+    }
+  });
+
+  app.post("/api/items", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      let wishlist = await storage.getWishlistByUserId(userId);
+      
+      if (!wishlist) {
+        wishlist = await storage.createWishlist({
+          userId,
+          title: "My Wishlist",
+        });
+      }
+
+      const validatedData = insertItemSchema.parse({
+        ...req.body,
+        wishlistId: wishlist.id,
+      });
+
+      const item = await storage.createItem(validatedData);
+
+      generateAIInsight({
+        name: item.name,
+        category: item.category,
+        material: item.material,
+        brand: item.brand,
+        isNew: item.isNew,
+      }).then(insight => {
+        storage.updateItemSustainabilityInsight(item.id, insight);
+      }).catch(console.error);
+
+      res.status(201).json(item);
+    } catch (error: any) {
+      console.error("Error creating item:", error);
+      if (error.name === "ZodError") {
+        res.status(400).json({ message: "Invalid item data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create item" });
+      }
+    }
+  });
+
+  app.patch("/api/items/:id", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const itemId = parseInt(req.params.id);
+      
+      const existingItem = await storage.getItemById(itemId);
+      if (!existingItem) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+
+      const wishlist = await storage.getWishlistByUserId(userId);
+      if (!wishlist || existingItem.wishlistId !== wishlist.id) {
+        return res.status(403).json({ message: "Not authorized to edit this item" });
+      }
+
+      const validatedData = updateItemSchema.parse(req.body);
+      const item = await storage.updateItem(itemId, validatedData);
+
+      if (item) {
+        generateAIInsight({
+          name: item.name,
+          category: item.category,
+          material: item.material,
+          brand: item.brand,
+          isNew: item.isNew,
+        }).then(insight => {
+          storage.updateItemSustainabilityInsight(item.id, insight);
+        }).catch(console.error);
+      }
+
+      res.json(item);
+    } catch (error) {
+      console.error("Error updating item:", error);
+      res.status(500).json({ message: "Failed to update item" });
+    }
+  });
+
+  app.delete("/api/items/:id", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const itemId = parseInt(req.params.id);
+      
+      const existingItem = await storage.getItemById(itemId);
+      if (!existingItem) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+
+      const wishlist = await storage.getWishlistByUserId(userId);
+      if (!wishlist || existingItem.wishlistId !== wishlist.id) {
+        return res.status(403).json({ message: "Not authorized to delete this item" });
+      }
+
+      await storage.deleteItem(itemId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting item:", error);
+      res.status(500).json({ message: "Failed to delete item" });
+    }
+  });
+
+  app.get("/api/shared/:token", async (req: Request, res: Response) => {
+    try {
+      const { token } = req.params;
+      const wishlist = await storage.getWishlistByShareToken(token);
+      
+      if (!wishlist) {
+        return res.status(404).json({ message: "Wishlist not found" });
+      }
+
+      const wishlistItems = await storage.getItemsByWishlistId(wishlist.id);
+      const itemIds = wishlistItems.map(item => item.id);
+      const purchasesList = await storage.getPurchasesByItemIds(itemIds);
+      const purchasedItemIds = purchasesList.map(p => p.itemId);
+
+      res.json({
+        id: wishlist.id,
+        title: wishlist.title,
+        items: wishlistItems,
+        purchasedItemIds,
+      });
+    } catch (error) {
+      console.error("Error fetching shared wishlist:", error);
+      res.status(500).json({ message: "Failed to fetch wishlist" });
+    }
+  });
+
+  app.post("/api/shared/:token/purchase", async (req: Request, res: Response) => {
+    try {
+      const { token } = req.params;
+      const wishlist = await storage.getWishlistByShareToken(token);
+      
+      if (!wishlist) {
+        return res.status(404).json({ message: "Wishlist not found" });
+      }
+
+      const { itemId, giftingMethod } = req.body;
+      
+      const item = await storage.getItemById(itemId);
+      if (!item || item.wishlistId !== wishlist.id) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+
+      const existingPurchase = await storage.getPurchaseByItemId(itemId);
+      if (existingPurchase) {
+        return res.status(400).json({ message: "Item already purchased" });
+      }
+
+      const validatedData = insertPurchaseSchema.parse({
+        itemId,
+        giftingMethod,
+      });
+
+      const purchase = await storage.createPurchase(validatedData);
+      res.status(201).json(purchase);
+    } catch (error: any) {
+      console.error("Error creating purchase:", error);
+      if (error.name === "ZodError") {
+        res.status(400).json({ message: "Invalid purchase data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to record purchase" });
+      }
+    }
+  });
 
   return httpServer;
 }
