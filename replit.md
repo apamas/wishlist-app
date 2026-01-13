@@ -10,6 +10,7 @@ Key features:
 - Item management with sustainability tracking (materials, new vs second-hand)
 - AI-powered sustainability insights using OpenAI API
 - Anonymous gift purchase coordination for shared wishlist viewers
+- Social friends system: search for users, send/accept friend requests, view friends' wishlists
 - Mobile-first responsive design with dark/light theme support
 
 ## User Preferences
@@ -53,6 +54,7 @@ Core tables:
 - wishlists: User wishlists with unique share tokens
 - items: Wishlist items with sustainability metadata
 - purchases: Gift purchase tracking for coordination
+- friendships: Friend relationships with request status (pending, accepted, rejected)
 
 ### AI Integration
 - **Provider**: OpenAI API (via Replit AI Integrations)

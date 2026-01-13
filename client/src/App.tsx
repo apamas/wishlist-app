@@ -9,6 +9,8 @@ import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
 import SharedWishlist from "@/pages/shared-wishlist";
+import Friends from "@/pages/friends";
+import FriendWishlist from "@/pages/friend-wishlist";
 
 function HomePage() {
   const { user, isLoading } = useAuth();
@@ -28,6 +30,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
+      <Route path="/friends" component={Friends} />
+      <Route path="/friends/:userId/wishlist" component={FriendWishlist} />
       <Route path="/shared/:token" component={SharedWishlist} />
       <Route component={NotFound} />
     </Switch>

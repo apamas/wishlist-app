@@ -1,4 +1,4 @@
-import { Gift, LogOut, User } from "lucide-react";
+import { Gift, LogOut, User, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/hooks/use-auth";
@@ -23,6 +23,15 @@ export function Header() {
         </a>
 
         <div className="flex items-center gap-2">
+          {!isLoading && user && (
+            <Button variant="ghost" asChild data-testid="link-friends">
+              <a href="/friends" className="gap-2">
+                <Users className="h-4 w-4" />
+                <span className="hidden sm:inline">Friends</span>
+              </a>
+            </Button>
+          )}
+          
           <ThemeToggle />
           
           {!isLoading && user && (
