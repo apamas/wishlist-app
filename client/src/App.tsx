@@ -12,6 +12,7 @@ import SharedWishlist from "@/pages/shared-wishlist";
 import Friends from "@/pages/friends";
 import FriendWishlist from "@/pages/friend-wishlist";
 import Onboarding from "@/pages/onboarding";
+import Profile from "@/pages/profile";
 
 function HomePage() {
   const { user, isLoading } = useAuth();
@@ -36,6 +37,7 @@ function Router() {
     <Switch>
       <Route path="/" component={HomePage} />
       <Route path="/onboarding" component={Onboarding} />
+      <Route path="/profile" component={Profile} />
       <Route path="/friends" component={Friends} />
       <Route path="/friends/:userId/wishlist" component={FriendWishlist} />
       <Route path="/shared/:token" component={SharedWishlist} />

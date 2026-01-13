@@ -2,8 +2,11 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
+import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
 import { insertItemSchema, insertPurchaseSchema, updateItemSchema, type Category, type SustainabilityInsight } from "@shared/schema";
 import OpenAI from "openai";
+
+const objectStorageService = new ObjectStorageService();
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -81,6 +84,7 @@ export async function registerRoutes(
 ): Promise<Server> {
   await setupAuth(app);
   registerAuthRoutes(app);
+  registerObjectStorageRoutes(app);
 
   app.get("/api/wishlist", isAuthenticated, async (req: any, res: Response) => {
     try {
@@ -277,10 +281,18 @@ export async function registerRoutes(
   app.patch("/api/users/profile", isAuthenticated, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
-      const { firstName, lastName, email, phone } = req.body;
+      const { firstName, lastName, email, phone, profileImageUrl } = req.body;
 
-      if (!firstName && !lastName && !email && !phone) {
+      if (!firstName && !lastName && !email && !phone && profileImageUrl === undefined) {
         return res.status(400).json({ message: "At least one field must be provided" });
+      }
+
+      let normalizedImageUrl = profileImageUrl;
+      if (profileImageUrl) {
+        normalizedImageUrl = await objectStorageService.trySetObjectEntityAclPolicy(
+          profileImageUrl,
+          { owner: userId, visibility: "public" }
+        );
       }
 
       const user = await storage.updateUserProfile(userId, {
@@ -288,6 +300,7 @@ export async function registerRoutes(
         lastName: lastName || undefined,
         email: email || undefined,
         phone: phone || undefined,
+        profileImageUrl: normalizedImageUrl,
       });
 
       if (!user) {

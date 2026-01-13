@@ -29,7 +29,7 @@ export interface IStorage {
 
   searchUsers(query: string, excludeUserId: string): Promise<User[]>;
   getUserById(id: string): Promise<User | undefined>;
-  updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string }): Promise<User | undefined>;
+  updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string; profileImageUrl?: string }): Promise<User | undefined>;
   
   createFriendship(data: InsertFriendship): Promise<Friendship>;
   getFriendship(userId1: string, userId2: string): Promise<Friendship | undefined>;
@@ -143,7 +143,7 @@ class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string }): Promise<User | undefined> {
+  async updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string; profileImageUrl?: string }): Promise<User | undefined> {
     const updateData: Record<string, any> = {
       profileCompleted: new Date(),
       updatedAt: new Date(),
@@ -160,6 +160,9 @@ class DatabaseStorage implements IStorage {
     }
     if (data.phone !== undefined && data.phone !== "") {
       updateData.phone = data.phone;
+    }
+    if (data.profileImageUrl !== undefined) {
+      updateData.profileImageUrl = data.profileImageUrl;
     }
 
     const [user] = await db.update(users)
@@ -224,7 +227,9 @@ class DatabaseStorage implements IStorage {
       email: users.email,
       firstName: users.firstName,
       lastName: users.lastName,
+      phone: users.phone,
       profileImageUrl: users.profileImageUrl,
+      profileCompleted: users.profileCompleted,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
       friendshipId: friendships.id,
@@ -241,7 +246,9 @@ class DatabaseStorage implements IStorage {
       email: users.email,
       firstName: users.firstName,
       lastName: users.lastName,
+      phone: users.phone,
       profileImageUrl: users.profileImageUrl,
+      profileCompleted: users.profileCompleted,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
       friendshipId: friendships.id,

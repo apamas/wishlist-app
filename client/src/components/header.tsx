@@ -1,4 +1,4 @@
-import { Gift, LogOut, User, Users } from "lucide-react";
+import { Gift, LogOut, Settings, User, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/hooks/use-auth";
@@ -39,7 +39,10 @@ export function Header() {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-9 w-9 rounded-full" data-testid="button-user-menu">
                   <Avatar className="h-9 w-9">
-                    <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || "User"} />
+                    <AvatarImage 
+                      src={user.profileImageUrl || undefined} 
+                      alt={user.firstName || "User"} 
+                    />
                     <AvatarFallback>
                       <User className="h-4 w-4" />
                     </AvatarFallback>
@@ -62,6 +65,12 @@ export function Header() {
                   </div>
                 </div>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <a href="/profile" className="cursor-pointer" data-testid="link-profile">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Edit Profile
+                  </a>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <a href="/api/logout" className="cursor-pointer" data-testid="button-logout">
                     <LogOut className="mr-2 h-4 w-4" />
