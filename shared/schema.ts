@@ -63,6 +63,18 @@ export const purchases = pgTable("purchases", {
   purchasedAt: timestamp("purchased_at").defaultNow().notNull(),
 });
 
+export const friendshipStatusEnum = z.enum(["pending", "accepted", "rejected"]);
+export type FriendshipStatus = z.infer<typeof friendshipStatusEnum>;
+
+export const friendships = pgTable("friendships", {
+  id: serial("id").primaryKey(),
+  requesterId: varchar("requester_id").notNull(),
+  addresseeId: varchar("addressee_id").notNull(),
+  status: text("status").notNull().default("pending"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const insertWishlistSchema = createInsertSchema(wishlists).omit({
   id: true,
   createdAt: true,
@@ -100,3 +112,14 @@ export type UpdateItem = z.infer<typeof updateItemSchema>;
 
 export type Purchase = typeof purchases.$inferSelect;
 export type InsertPurchase = z.infer<typeof insertPurchaseSchema>;
+
+export const insertFriendshipSchema = createInsertSchema(friendships).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  status: friendshipStatusEnum.optional(),
+});
+
+export type Friendship = typeof friendships.$inferSelect;
+export type InsertFriendship = z.infer<typeof insertFriendshipSchema>;
