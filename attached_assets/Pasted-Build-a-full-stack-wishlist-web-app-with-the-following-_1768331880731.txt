@@ -1,0 +1,157 @@
+Build a full-stack wishlist web app with the following stack:
+
+Frontend:
+- React
+- Tailwind CSS
+- Mobile-first, responsive design
+
+Backend:
+- Node.js + Express
+- RESTful API architecture
+
+Database:
+- Supabase (PostgreSQL)
+
+Authentication:
+- Supabase Auth (email + password)
+
+AI:
+- OpenAI API for sustainability insights (Claude may be swapped in later)
+- AI is assistive and non-blocking; the app must work without AI if the API fails
+
+Deployment:
+- Replit
+
+--------------------------------------------------
+
+CORE FEATURES
+
+1) User Authentication
+- Email/password sign up and login using Supabase Auth
+- Basic user profile tied to Supabase user ID
+
+2) Wishlist Management
+- Each user has one main wishlist (MVP)
+- Users can add, edit, and delete wishlist items
+- Item fields:
+  - Name
+  - Optional product link
+  - Category (Product / Experience / Second-hand)
+  - Notes (size, color, preferences)
+  - Sustainability inputs:
+    - Material (high-level dropdown)
+    - Brand (optional)
+    - New vs second-hand
+    - “Must be new?” toggle
+- Wishlist can be shared via a public, unguessable share link (token-based)
+
+3) Gift Purchase Coordination
+- Anyone with the share link can view a wishlist (read-only)
+- Viewers can mark an item as “Purchased”
+- When marking purchased, viewer selects:
+  - “Giving in person”
+  - “Handling delivery myself”
+- Purchased items:
+  - Disappear for other viewers
+  - Show as “Fulfilled” for the wishlist owner
+- Buyer identity is NOT stored or shown (buyer_user_id nullable or omitted)
+- Buyer identity is hidden during the purchase process to prevent duplicates
+
+4) Sustainability Insights (MVP)
+- Show high-level sustainability insights for each item (not scientific scores)
+- Rule-based insights must work immediately (no AI required):
+  - Experiences → Low impact
+  - Second-hand → Low impact
+  - Physical products → Medium impact by default
+- If OpenAI API key is present:
+  - Generate an AI explanation of sustainability tradeoffs
+  - Suggest optional, more sustainable alternatives
+- AI calls should be cached per item to reduce API costs
+- Tone must be informational and non-judgmental
+
+5) Second-Hand Discovery (Basic)
+- Each item includes a “Find it second-hand” button
+- Clicking opens pre-filled search URLs in a new tab:
+  - eBay search
+  - Facebook Marketplace search
+- Graceful fallback messaging if no results are found
+
+--------------------------------------------------
+
+DATABASE SCHEMA (SUPABASE)
+
+users:
+- id
+- email
+- created_at
+
+wishlists:
+- id
+- user_id (FK → users.id)
+- title
+- share_token
+- created_at
+
+items:
+- id
+- wishlist_id (FK → wishlists.id)
+- name
+- link
+- category
+- notes
+- material
+- brand
+- is_new
+- must_be_new
+- sustainability_insight (JSON)
+- created_at
+
+purchases:
+- id
+- item_id (FK → items.id)
+- gifting_method (in_person | delivery_self)
+- purchased_at
+
+--------------------------------------------------
+
+SECURITY & ACCESS RULES
+
+- Supabase Row Level Security enabled
+- Wishlist owners can CRUD their own data
+- Shared wishlist access is read-only via share_token
+- Purchased items are hidden from other viewers
+- Public viewers cannot modify wishlist content
+
+--------------------------------------------------
+
+KEY REQUIREMENTS
+
+- Mobile-first UI with clean, calm design
+- Proper loading and error states
+- Environment variables:
+  - SUPABASE_URL
+  - SUPABASE_ANON_KEY
+  - OPENAI_API_KEY (optional)
+- App must function even if OpenAI API is unavailable
+- Clear separation between frontend and backend logic
+
+--------------------------------------------------
+
+OUT OF SCOPE (MVP)
+
+- Payments or checkout
+- Notifications
+- Multiple wishlists per user
+- Social features or public profiles
+- Shipping, order tracking, or gift emails
+
+--------------------------------------------------
+
+DELIVERABLE
+
+A deployed Replit app where:
+- A user can sign up and create a wishlist
+- Share the wishlist via link
+- A friend can mark an item as purchased
+- Duplicate gifts are prevented
+- Sustainability insights are visible
