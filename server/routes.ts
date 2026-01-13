@@ -274,6 +274,29 @@ export async function registerRoutes(
     }
   });
 
+  app.patch("/api/users/profile", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { firstName, lastName, email, phone } = req.body;
+
+      const user = await storage.updateUserProfile(userId, {
+        firstName,
+        lastName,
+        email,
+        phone,
+      });
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   app.get("/api/users/search", isAuthenticated, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;

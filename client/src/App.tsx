@@ -11,6 +11,7 @@ import Dashboard from "@/pages/dashboard";
 import SharedWishlist from "@/pages/shared-wishlist";
 import Friends from "@/pages/friends";
 import FriendWishlist from "@/pages/friend-wishlist";
+import Onboarding from "@/pages/onboarding";
 
 function HomePage() {
   const { user, isLoading } = useAuth();
@@ -23,6 +24,10 @@ function HomePage() {
     );
   }
 
+  if (user && !user.profileCompleted) {
+    return <Onboarding />;
+  }
+
   return user ? <Dashboard /> : <Landing />;
 }
 
@@ -30,6 +35,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
+      <Route path="/onboarding" component={Onboarding} />
       <Route path="/friends" component={Friends} />
       <Route path="/friends/:userId/wishlist" component={FriendWishlist} />
       <Route path="/shared/:token" component={SharedWishlist} />

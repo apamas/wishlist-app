@@ -29,6 +29,7 @@ export interface IStorage {
 
   searchUsers(query: string, excludeUserId: string): Promise<User[]>;
   getUserById(id: string): Promise<User | undefined>;
+  updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string }): Promise<User | undefined>;
   
   createFriendship(data: InsertFriendship): Promise<Friendship>;
   getFriendship(userId1: string, userId2: string): Promise<Friendship | undefined>;
@@ -130,7 +131,8 @@ class DatabaseStorage implements IStorage {
         or(
           ilike(users.email, searchPattern),
           ilike(users.firstName, searchPattern),
-          ilike(users.lastName, searchPattern)
+          ilike(users.lastName, searchPattern),
+          ilike(users.phone, searchPattern)
         )
       ))
       .limit(10);
@@ -138,6 +140,18 @@ class DatabaseStorage implements IStorage {
 
   async getUserById(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string }): Promise<User | undefined> {
+    const [user] = await db.update(users)
+      .set({
+        ...data,
+        profileCompleted: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
     return user;
   }
 
