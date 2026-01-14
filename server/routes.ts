@@ -223,6 +223,7 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Wishlist not found" });
       }
 
+      const owner = await storage.getUserById(wishlist.userId);
       const wishlistItems = await storage.getItemsByWishlistId(wishlist.id);
       const itemIds = wishlistItems.map(item => item.id);
       const purchasesList = await storage.getPurchasesByItemIds(itemIds);
@@ -233,6 +234,11 @@ export async function registerRoutes(
         title: wishlist.title,
         items: wishlistItems,
         purchasedItemIds,
+        owner: owner ? {
+          firstName: owner.firstName,
+          lastName: owner.lastName,
+          profileImageUrl: owner.profileImageUrl,
+        } : null,
       });
     } catch (error) {
       console.error("Error fetching shared wishlist:", error);

@@ -1,20 +1,28 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams } from "wouter";
-import { Gift, Loader2, AlertCircle, ArrowLeft } from "lucide-react";
+import { Gift, Loader2, AlertCircle, ArrowLeft, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { ItemCard } from "@/components/item-card";
 import { PurchaseModal } from "@/components/purchase-modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Wishlist, Item, GiftingMethod } from "@shared/schema";
 
+interface WishlistOwner {
+  firstName: string | null;
+  lastName: string | null;
+  profileImageUrl: string | null;
+}
+
 interface SharedWishlist extends Wishlist {
   items: Item[];
   purchasedItemIds: number[];
+  owner: WishlistOwner | null;
 }
 
 export default function SharedWishlist() {
@@ -117,12 +125,45 @@ export default function SharedWishlist() {
         {!isLoading && !error && wishlist && (
           <>
             <div className="mb-8">
-              <h1 className="text-3xl font-semibold" data-testid="text-shared-wishlist-title">
-                {wishlist.title}
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                Mark items as purchased to help coordinate gifts
-              </p>
+              {wishlist.owner && (
+                <div className="flex items-center gap-4 mb-4">
+                  <Avatar className="h-16 w-16">
+                    <AvatarImage 
+                      src={wishlist.owner.profileImageUrl || undefined} 
+                      alt={wishlist.owner.firstName || "User"} 
+                    />
+                    <AvatarFallback>
+                      {wishlist.owner.firstName && wishlist.owner.lastName 
+                        ? `${wishlist.owner.firstName[0]}${wishlist.owner.lastName[0]}`.toUpperCase()
+                        : <User className="h-6 w-6" />
+                      }
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="text-lg font-medium" data-testid="text-owner-name">
+                      {wishlist.owner.firstName && wishlist.owner.lastName 
+                        ? `${wishlist.owner.firstName} ${wishlist.owner.lastName}'s Wishlist`
+                        : wishlist.owner.firstName 
+                          ? `${wishlist.owner.firstName}'s Wishlist`
+                          : "Wishlist"
+                      }
+                    </p>
+                    <p className="text-muted-foreground text-sm">
+                      Mark items as purchased to help coordinate gifts
+                    </p>
+                  </div>
+                </div>
+              )}
+              {!wishlist.owner && (
+                <>
+                  <h1 className="text-3xl font-semibold" data-testid="text-shared-wishlist-title">
+                    {wishlist.title}
+                  </h1>
+                  <p className="text-muted-foreground mt-1">
+                    Mark items as purchased to help coordinate gifts
+                  </p>
+                </>
+              )}
             </div>
 
             {availableItems.length === 0 && (
