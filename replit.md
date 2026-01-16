@@ -6,11 +6,12 @@ A full-stack wishlist web application that enables users to create, manage, and 
 
 Key features:
 - User authentication via Replit Auth (OpenID Connect)
-- Single wishlist per user with shareable token-based links
+- Multiple wishlists per user with different types (General, Baby Registry, Wedding, Housewarming, Birthday)
+- Shareable token-based links for each wishlist
 - Item management with sustainability tracking (materials, new vs second-hand)
 - AI-powered sustainability insights using OpenAI API
 - Anonymous gift purchase coordination for shared wishlist viewers
-- Social friends system: search for users, send/accept friend requests, view friends' wishlists
+- Social friends system: search for users, send/accept friend requests, view all friends' wishlists
 - Mobile-first responsive design with dark/light theme support
 
 ## User Preferences
