@@ -524,7 +524,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/friends/:userId/wishlist", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/friends/:userId/wishlists", isAuthenticated, async (req: any, res: Response) => {
     try {
       const currentUserId = req.user.claims.sub;
       const friendUserId = req.params.userId;
@@ -534,51 +534,52 @@ export async function registerRoutes(
         return res.status(403).json({ message: "You are not friends with this user" });
       }
 
-      const wishlist = await storage.getWishlistByUserId(friendUserId);
-      if (!wishlist) {
-        return res.status(404).json({ message: "Wishlist not found" });
-      }
-
-      const wishlistItems = await storage.getItemsByWishlistId(wishlist.id);
-      const itemIds = wishlistItems.map(item => item.id);
-      const purchasesList = await storage.getPurchasesByItemIds(itemIds);
-      const purchasedItemIds = purchasesList.map(p => p.itemId);
-
+      const wishlists = await storage.getWishlistsByUserId(friendUserId);
       const friendUser = await storage.getUserById(friendUserId);
 
+      const wishlistsWithItems = await Promise.all(
+        wishlists.map(async (wishlist) => {
+          const wishlistItems = await storage.getItemsByWishlistId(wishlist.id);
+          const itemIds = wishlistItems.map(item => item.id);
+          const purchasesList = await storage.getPurchasesByItemIds(itemIds);
+          const purchasedItemIds = purchasesList.map(p => p.itemId);
+          return {
+            ...wishlist,
+            items: wishlistItems,
+            purchasedItemIds,
+          };
+        })
+      );
+
       res.json({
-        id: wishlist.id,
-        title: wishlist.title,
         owner: friendUser,
-        items: wishlistItems,
-        purchasedItemIds,
+        wishlists: wishlistsWithItems,
       });
     } catch (error) {
-      console.error("Error fetching friend's wishlist:", error);
-      res.status(500).json({ message: "Failed to fetch wishlist" });
+      console.error("Error fetching friend's wishlists:", error);
+      res.status(500).json({ message: "Failed to fetch wishlists" });
     }
   });
 
-  app.post("/api/friends/:userId/wishlist/purchase", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/friends/:userId/items/:itemId/purchase", isAuthenticated, async (req: any, res: Response) => {
     try {
       const currentUserId = req.user.claims.sub;
       const friendUserId = req.params.userId;
+      const itemId = parseInt(req.params.itemId);
 
       const friendship = await storage.getFriendship(currentUserId, friendUserId);
       if (!friendship || friendship.status !== "accepted") {
         return res.status(403).json({ message: "You are not friends with this user" });
       }
-
-      const wishlist = await storage.getWishlistByUserId(friendUserId);
-      if (!wishlist) {
-        return res.status(404).json({ message: "Wishlist not found" });
-      }
-
-      const { itemId, giftingMethod } = req.body;
       
       const item = await storage.getItemById(itemId);
-      if (!item || item.wishlistId !== wishlist.id) {
+      if (!item) {
         return res.status(404).json({ message: "Item not found" });
+      }
+
+      const wishlist = await storage.getWishlistById(item.wishlistId);
+      if (!wishlist || wishlist.userId !== friendUserId) {
+        return res.status(404).json({ message: "Item not found in friend's wishlist" });
       }
 
       const existingPurchase = await storage.getPurchaseByItemId(itemId);
@@ -586,6 +587,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Item already purchased" });
       }
 
+      const { giftingMethod } = req.body;
       const validatedData = insertPurchaseSchema.parse({
         itemId,
         giftingMethod,
