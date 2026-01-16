@@ -1,0 +1,75 @@
+Fix the “Add New Item” modal UX + data model in my wishlist app.
+
+Stack/context:
+- Frontend: React (mobile-first, responsive)
+- Backend: Node/Express
+- DB/Auth: Supabase (Postgres + Supabase Auth)
+
+Goal:
+Make this form simple and intuitive for an MVP. Remove sustainability fields for now. Make product links essential for buyers.
+
+WHAT TO CHANGE (UI + LOGIC)
+
+1) Category options
+- Replace category options with ONLY:
+  - Product
+  - Experience
+- Remove “Second-hand” as a category entirely.
+
+2) Remove fields (for now)
+- Remove Primary Material dropdown completely (UI + any schema usage).
+- Remove Brand input completely (UI + any schema usage).
+
+3) Product link requirements
+- Rename “Product Link” label to “Link *” (or “Product Link *” when category=Product).
+- Validation rules:
+  - If Category = Product: Link is REQUIRED and must be a valid URL.
+  - If Category = Experience: Link is OPTIONAL (can be a booking link), but if provided must be valid URL.
+- Prevent submit until validation passes. Show clear inline error text.
+
+4) Replace “Looking for new” + “Must be new?” toggles with ONE control
+- Remove both toggles.
+- Add a single field: “Condition preference” (required for Product, hidden for Experience).
+- Use a segmented control or dropdown with these options (required when Product):
+  - Must be new
+  - Prefer new (secondhand ok)
+  - Prefer secondhand
+  - Must be secondhand
+- Store this value in the database.
+
+5) Wishlist item display + buyer flow (important)
+- On the wishlist list/grid, show the link as a primary action button so buyers don’t have to dig:
+  - For Product: button text “Buy” (opens link in new tab)
+  - For Experience: button text “Book” (if link exists; if no link, hide button)
+- Make the link visible/obvious on the item card (button > tiny hyperlink).
+- Keep existing “Mark as purchased” flow intact.
+
+DATABASE / API UPDATES
+
+6) Update item schema
+- Update the items table (or equivalent) to reflect:
+  - name (required)
+  - category (enum: product | experience)
+  - link (text; required if product, optional if experience)
+  - notes (optional)
+  - condition_preference (enum; required if product, null if experience)
+- Remove fields:
+  - primary_material
+  - brand
+  - any old booleans like looking_for_new, must_be_new
+
+7) Migrations & backwards compatibility
+- Write a Supabase migration:
+  - Add condition_preference column (nullable)
+  - Remove brand + primary_material columns (or stop using them if you prefer safe deprecation)
+  - Remove/stop using old toggle columns
+- If existing rows exist, map old booleans to the new enum if possible; otherwise set a sensible default:
+  - Default condition_preference = “prefer new” for existing product items.
+
+ACCEPTANCE CRITERIA
+- User can only create Product or Experience.
+- Product requires a valid URL to submit; Experience can submit without a URL.
+- “Condition preference” appears ONLY for Product and is required.
+- Wishlist item cards show a clear Buy/Book button that opens the link.
+- No Primary Material / Brand fields anywhere in UI.
+- No confusing “Looking for new / Must be new” toggles anywhere.

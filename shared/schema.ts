@@ -13,30 +13,16 @@ export const wishlists = pgTable("wishlists", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const categoryEnum = z.enum(["product", "experience", "secondhand"]);
+export const categoryEnum = z.enum(["product", "experience"]);
 export type Category = z.infer<typeof categoryEnum>;
 
-export const materialEnum = z.enum([
-  "plastic",
-  "metal",
-  "wood",
-  "fabric",
-  "leather",
-  "glass",
-  "paper",
-  "mixed",
-  "other",
-  "unknown"
+export const conditionPreferenceEnum = z.enum([
+  "must_be_new",
+  "prefer_new",
+  "prefer_secondhand",
+  "must_be_secondhand"
 ]);
-export type Material = z.infer<typeof materialEnum>;
-
-export const sustainabilityInsightSchema = z.object({
-  impactLevel: z.enum(["low", "medium", "high"]),
-  explanation: z.string().optional(),
-  alternatives: z.array(z.string()).optional(),
-  cachedAt: z.string().optional(),
-});
-export type SustainabilityInsight = z.infer<typeof sustainabilityInsightSchema>;
+export type ConditionPreference = z.infer<typeof conditionPreferenceEnum>;
 
 export const items = pgTable("items", {
   id: serial("id").primaryKey(),
@@ -45,11 +31,7 @@ export const items = pgTable("items", {
   link: text("link"),
   category: text("category").notNull().default("product"),
   notes: text("notes"),
-  material: text("material").default("unknown"),
-  brand: text("brand"),
-  isNew: boolean("is_new").default(true),
-  mustBeNew: boolean("must_be_new").default(false),
-  sustainabilityInsight: jsonb("sustainability_insight").$type<SustainabilityInsight>(),
+  conditionPreference: text("condition_preference"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -85,7 +67,6 @@ export const updateItemSchema = createInsertSchema(items).omit({
   id: true,
   createdAt: true,
   wishlistId: true,
-  sustainabilityInsight: true,
 }).partial();
 
 export const insertItemSchema = createInsertSchema(items).omit({
@@ -93,7 +74,7 @@ export const insertItemSchema = createInsertSchema(items).omit({
   createdAt: true,
 }).extend({
   category: categoryEnum,
-  material: materialEnum.optional(),
+  conditionPreference: conditionPreferenceEnum.nullable().optional(),
 });
 
 export const insertPurchaseSchema = createInsertSchema(purchases).omit({
