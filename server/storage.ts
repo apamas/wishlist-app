@@ -12,9 +12,12 @@ import { eq, and, inArray, or, ilike, ne } from "drizzle-orm";
 import { randomBytes } from "crypto";
 
 export interface IStorage {
-  getWishlistByUserId(userId: string): Promise<Wishlist | undefined>;
+  getWishlistsByUserId(userId: string): Promise<Wishlist[]>;
+  getWishlistById(id: number): Promise<Wishlist | undefined>;
   getWishlistByShareToken(shareToken: string): Promise<Wishlist | undefined>;
   createWishlist(data: InsertWishlist): Promise<Wishlist>;
+  updateWishlist(id: number, data: Partial<InsertWishlist>): Promise<Wishlist | undefined>;
+  deleteWishlist(id: number): Promise<void>;
   
   getItemsByWishlistId(wishlistId: number): Promise<Item[]>;
   getItemById(id: number): Promise<Item | undefined>;
@@ -44,8 +47,12 @@ function generateShareToken(): string {
 }
 
 class DatabaseStorage implements IStorage {
-  async getWishlistByUserId(userId: string): Promise<Wishlist | undefined> {
-    const [wishlist] = await db.select().from(wishlists).where(eq(wishlists.userId, userId));
+  async getWishlistsByUserId(userId: string): Promise<Wishlist[]> {
+    return db.select().from(wishlists).where(eq(wishlists.userId, userId));
+  }
+
+  async getWishlistById(id: number): Promise<Wishlist | undefined> {
+    const [wishlist] = await db.select().from(wishlists).where(eq(wishlists.id, id));
     return wishlist;
   }
 
@@ -62,6 +69,7 @@ class DatabaseStorage implements IStorage {
         const [wishlist] = await db.insert(wishlists).values({
           userId: data.userId,
           title: data.title,
+          type: data.type || "general",
           shareToken,
         }).returning();
         return wishlist;
@@ -74,6 +82,19 @@ class DatabaseStorage implements IStorage {
       }
     }
     throw new Error("Failed to generate unique share token after 5 attempts");
+  }
+
+  async updateWishlist(id: number, data: Partial<InsertWishlist>): Promise<Wishlist | undefined> {
+    const [wishlist] = await db.update(wishlists).set(data).where(eq(wishlists.id, id)).returning();
+    return wishlist;
+  }
+
+  async deleteWishlist(id: number): Promise<void> {
+    const wishlistItems = await this.getItemsByWishlistId(id);
+    for (const item of wishlistItems) {
+      await this.deleteItem(item.id);
+    }
+    await db.delete(wishlists).where(eq(wishlists.id, id));
   }
 
   async getItemsByWishlistId(wishlistId: number): Promise<Item[]> {

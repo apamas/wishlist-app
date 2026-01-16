@@ -5,10 +5,28 @@ import { z } from "zod";
 
 export * from "./models/auth";
 
+export const wishlistTypeEnum = z.enum([
+  "general",
+  "baby_registry",
+  "wedding",
+  "housewarming",
+  "birthday"
+]);
+export type WishlistType = z.infer<typeof wishlistTypeEnum>;
+
+export const wishlistTypeLabels: Record<WishlistType, string> = {
+  general: "General Wishlist",
+  baby_registry: "Baby Registry",
+  wedding: "Wedding Registry",
+  housewarming: "Housewarming",
+  birthday: "Birthday Wishlist",
+};
+
 export const wishlists = pgTable("wishlists", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),
   title: text("title").notNull().default("My Wishlist"),
+  type: text("type").notNull().default("general"),
   shareToken: varchar("share_token").notNull().unique(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -70,6 +88,8 @@ export const insertWishlistSchema = createInsertSchema(wishlists).omit({
   id: true,
   createdAt: true,
   shareToken: true,
+}).extend({
+  type: wishlistTypeEnum.optional(),
 });
 
 export const updateItemSchema = createInsertSchema(items).omit({
