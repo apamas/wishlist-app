@@ -3,7 +3,6 @@ import {
   type Wishlist, type InsertWishlist,
   type Item, type InsertItem,
   type Purchase, type InsertPurchase,
-  type SustainabilityInsight,
   type Friendship, type InsertFriendship,
   type User
 } from "@shared/schema";
@@ -21,7 +20,6 @@ export interface IStorage {
   createItem(data: InsertItem): Promise<Item>;
   updateItem(id: number, data: Partial<InsertItem>): Promise<Item | undefined>;
   deleteItem(id: number): Promise<void>;
-  updateItemSustainabilityInsight(id: number, insight: SustainabilityInsight): Promise<Item | undefined>;
   
   getPurchasesByItemIds(itemIds: number[]): Promise<Purchase[]>;
   getPurchaseByItemId(itemId: number): Promise<Purchase | undefined>;
@@ -98,14 +96,6 @@ class DatabaseStorage implements IStorage {
   async deleteItem(id: number): Promise<void> {
     await db.delete(purchases).where(eq(purchases.itemId, id));
     await db.delete(items).where(eq(items.id, id));
-  }
-
-  async updateItemSustainabilityInsight(id: number, insight: SustainabilityInsight): Promise<Item | undefined> {
-    const [item] = await db.update(items)
-      .set({ sustainabilityInsight: insight })
-      .where(eq(items.id, id))
-      .returning();
-    return item;
   }
 
   async getPurchasesByItemIds(itemIds: number[]): Promise<Purchase[]> {

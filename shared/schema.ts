@@ -67,6 +67,9 @@ export const updateItemSchema = createInsertSchema(items).omit({
   id: true,
   createdAt: true,
   wishlistId: true,
+}).extend({
+  category: categoryEnum.optional(),
+  conditionPreference: conditionPreferenceEnum.nullable().optional(),
 }).partial();
 
 export const insertItemSchema = createInsertSchema(items).omit({
