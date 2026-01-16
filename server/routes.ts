@@ -288,6 +288,47 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/items/:id/copy", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const itemId = parseInt(req.params.id);
+      const { targetWishlistId } = req.body;
+      
+      const existingItem = await storage.getItemById(itemId);
+      if (!existingItem) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+
+      const sourceWishlist = await storage.getWishlistById(existingItem.wishlistId);
+      if (!sourceWishlist || sourceWishlist.userId !== userId) {
+        return res.status(403).json({ message: "Not authorized to copy this item" });
+      }
+
+      const targetWishlist = await storage.getWishlistById(targetWishlistId);
+      if (!targetWishlist || targetWishlist.userId !== userId) {
+        return res.status(403).json({ message: "Not authorized to copy to this wishlist" });
+      }
+
+      const newItem = await storage.createItem({
+        wishlistId: targetWishlistId,
+        name: existingItem.name,
+        category: existingItem.category as Category,
+        conditionPreference: existingItem.conditionPreference as ConditionPreference | null,
+        notes: existingItem.notes,
+        link: existingItem.link,
+      });
+
+      if (existingItem.sustainabilityInsight) {
+        await storage.updateItemSustainabilityInsight(newItem.id, existingItem.sustainabilityInsight as SustainabilityInsight);
+      }
+
+      res.status(201).json(newItem);
+    } catch (error) {
+      console.error("Error copying item:", error);
+      res.status(500).json({ message: "Failed to copy item" });
+    }
+  });
+
   app.get("/api/shared/:token", async (req: Request, res: Response) => {
     try {
       const { token } = req.params;

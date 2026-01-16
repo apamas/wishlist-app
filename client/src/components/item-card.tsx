@@ -1,10 +1,16 @@
-import { ExternalLink, Pencil, Trash2, Gift, CheckCircle, ShoppingCart, Calendar } from "lucide-react";
+import { ExternalLink, Pencil, Trash2, Gift, CheckCircle, ShoppingCart, Calendar, Copy } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CategoryBadge } from "@/components/category-badge";
 import { SustainabilityBadge } from "@/components/sustainability-badge";
-import type { Item, Category, ConditionPreference, SustainabilityInsight } from "@shared/schema";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { Item, Category, ConditionPreference, SustainabilityInsight, Wishlist } from "@shared/schema";
 
 interface ItemCardProps {
   item: Item;
@@ -13,6 +19,8 @@ interface ItemCardProps {
   onEdit?: () => void;
   onDelete?: () => void;
   onPurchase?: () => void;
+  onCopyTo?: (targetWishlistId: number) => void;
+  otherWishlists?: Wishlist[];
   isLoadingInsight?: boolean;
 }
 
@@ -30,10 +38,13 @@ export function ItemCard({
   onEdit,
   onDelete,
   onPurchase,
+  onCopyTo,
+  otherWishlists = [],
   isLoadingInsight = false,
 }: ItemCardProps) {
   const isProduct = item.category === "product";
   const hasLink = item.link && item.link.trim() !== "";
+  const canCopy = isOwner && otherWishlists.length > 0 && onCopyTo;
 
   return (
     <Card className={`transition-opacity ${isPurchased && !isOwner ? "opacity-50" : ""}`} data-testid={`card-item-${item.id}`}>
@@ -60,6 +71,31 @@ export function ItemCard({
           </div>
           {isOwner && (
             <div className="flex gap-1 shrink-0">
+              {canCopy && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      data-testid={`button-copy-item-${item.id}`}
+                    >
+                      <Copy className="h-4 w-4" />
+                      <span className="sr-only">Copy to another wishlist</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {otherWishlists.map((wishlist) => (
+                      <DropdownMenuItem
+                        key={wishlist.id}
+                        onClick={() => onCopyTo(wishlist.id)}
+                        data-testid={`menuitem-copy-to-${wishlist.id}`}
+                      >
+                        Copy to {wishlist.title}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
               <Button
                 variant="ghost"
                 size="icon"

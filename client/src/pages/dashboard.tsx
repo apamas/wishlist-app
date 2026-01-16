@@ -176,6 +176,32 @@ export default function Dashboard() {
     },
   });
 
+  const copyItemMutation = useMutation({
+    mutationFn: async ({ itemId, targetWishlistId }: { itemId: number; targetWishlistId: number }) => {
+      return apiRequest("POST", `/api/items/${itemId}/copy`, { targetWishlistId });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/wishlists", variables.targetWishlistId] });
+      const targetWishlist = wishlists?.find(w => w.id === variables.targetWishlistId);
+      toast({ 
+        title: "Item copied", 
+        description: `Item has been copied to "${targetWishlist?.title || 'wishlist'}".` 
+      });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({ title: "Unauthorized", description: "Logging in again...", variant: "destructive" });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+        return;
+      }
+      toast({ title: "Error", description: "Failed to copy item.", variant: "destructive" });
+    },
+  });
+
+  function handleCopyItem(itemId: number, targetWishlistId: number) {
+    copyItemMutation.mutate({ itemId, targetWishlistId });
+  }
+
   function handleFormSubmit(values: Partial<InsertItem>) {
     if (editingItem) {
       updateItemMutation.mutate({ id: editingItem.id, data: values });
@@ -335,16 +361,21 @@ export default function Dashboard() {
 
           {selectedWishlist.items.length > 0 && (
             <div className="space-y-4">
-              {selectedWishlist.items.map((item) => (
-                <ItemCard
-                  key={item.id}
-                  item={item}
-                  isOwner={true}
-                  isPurchased={selectedWishlist.purchasedItemIds?.includes(item.id)}
-                  onEdit={() => handleEdit(item)}
-                  onDelete={() => handleDelete(item)}
-                />
-              ))}
+              {selectedWishlist.items.map((item) => {
+                const otherWishlists = wishlists?.filter(w => w.id !== selectedWishlistId) || [];
+                return (
+                  <ItemCard
+                    key={item.id}
+                    item={item}
+                    isOwner={true}
+                    isPurchased={selectedWishlist.purchasedItemIds?.includes(item.id)}
+                    onEdit={() => handleEdit(item)}
+                    onDelete={() => handleDelete(item)}
+                    otherWishlists={otherWishlists}
+                    onCopyTo={(targetId) => handleCopyItem(item.id, targetId)}
+                  />
+                );
+              })}
             </div>
           )}
         </main>
