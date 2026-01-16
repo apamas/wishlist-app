@@ -1,23 +1,18 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { ArrowLeft, Check, Loader2, FolderOpen } from "lucide-react";
+import { ArrowLeft, Check, Loader2, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { CategoryBadge } from "@/components/category-badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/auth-utils";
-import type { Wishlist, Item, Category } from "@shared/schema";
+import type { Wishlist, Item } from "@shared/schema";
 
 interface WishlistWithItems extends Wishlist {
   items: Item[];
@@ -29,6 +24,11 @@ interface AddFromWishlistsDialogProps {
   otherWishlists: Wishlist[];
   trigger: React.ReactNode;
 }
+
+const categoryColors: Record<string, string> = {
+  product: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+  experience: "bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300",
+};
 
 export function AddFromWishlistsDialog({
   targetWishlistId,
@@ -114,6 +114,7 @@ export function AddFromWishlistsDialog({
   }
 
   const hasOtherWishlists = otherWishlists.length > 0;
+  const allSelected = browsingWishlist && selectedItemIds.size === browsingWishlist.items.length;
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => {
@@ -123,156 +124,174 @@ export function AddFromWishlistsDialog({
       <DialogTrigger asChild>
         {trigger}
       </DialogTrigger>
-      <DialogContent className="max-w-lg max-h-[80vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle>
-            {browsingWishlistId ? (
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    setBrowsingWishlistId(null);
-                    setSelectedItemIds(new Set());
-                  }}
-                  data-testid="button-back-to-wishlist-list"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <span>Select items from {browsingWishlist?.title}</span>
+      <DialogContent className="max-w-md sm:max-w-lg p-0 gap-0 overflow-hidden">
+        <DialogHeader className="px-6 pt-6 pb-4">
+          {browsingWishlistId ? (
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => {
+                  setBrowsingWishlistId(null);
+                  setSelectedItemIds(new Set());
+                }}
+                className="flex items-center justify-center w-9 h-9 rounded-full bg-muted/50 hover:bg-muted transition-colors"
+                data-testid="button-back-to-wishlist-list"
+                aria-label="Go back to wishlist list"
+              >
+                <ArrowLeft className="h-5 w-5" strokeWidth={1.75} />
+              </button>
+              <div>
+                <DialogTitle className="text-lg font-semibold">
+                  {browsingWishlist?.title || "Loading..."}
+                </DialogTitle>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  Tap items to select
+                </p>
               </div>
-            ) : (
-              "Add from Your Wishlists"
-            )}
-          </DialogTitle>
-          <DialogDescription>
-            {browsingWishlistId 
-              ? `Select items to add to "${targetWishlistTitle}"`
-              : "Choose a wishlist to browse items from"
-            }
-          </DialogDescription>
+            </div>
+          ) : (
+            <>
+              <DialogTitle className="text-xl font-semibold">
+                Add from wishlists
+              </DialogTitle>
+              <p className="text-sm text-muted-foreground mt-1">
+                Browse your wishlists and pick items to add
+              </p>
+            </>
+          )}
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto min-h-0 py-4">
+        <div className="flex-1 overflow-y-auto max-h-[60vh] min-h-[200px]">
           {!browsingWishlistId && (
-            <div className="space-y-2">
+            <div className="px-4 pb-6">
               {!hasOtherWishlists && (
-                <p className="text-sm text-muted-foreground text-center py-8">
-                  You don't have any other wishlists to add items from.
-                </p>
+                <div className="text-center py-12 px-4">
+                  <p className="text-muted-foreground">
+                    No other wishlists yet
+                  </p>
+                </div>
               )}
-              {otherWishlists.map((wishlist) => (
-                <Card
-                  key={wishlist.id}
-                  className="cursor-pointer hover-elevate"
-                  onClick={() => setBrowsingWishlistId(wishlist.id)}
-                  data-testid={`card-source-wishlist-${wishlist.id}`}
-                >
-                  <CardContent className="flex items-center justify-between p-4">
-                    <div>
-                      <p className="font-medium">{wishlist.title}</p>
-                      <p className="text-sm text-muted-foreground capitalize">
+              <div className="space-y-2">
+                {otherWishlists.map((wishlist) => (
+                  <button
+                    key={wishlist.id}
+                    onClick={() => setBrowsingWishlistId(wishlist.id)}
+                    className="w-full flex items-center justify-between p-4 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors text-left group"
+                    data-testid={`card-source-wishlist-${wishlist.id}`}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-foreground">{wishlist.title}</p>
+                      <p className="text-sm text-muted-foreground capitalize mt-0.5">
                         {wishlist.type.replace("_", " ")}
                       </p>
                     </div>
-                    <FolderOpen className="h-5 w-5 text-muted-foreground" />
-                  </CardContent>
-                </Card>
-              ))}
+                    <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" strokeWidth={1.75} />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
           {browsingWishlistId && browsingLoading && (
-            <div className="flex justify-center py-8">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <div className="flex flex-col items-center justify-center py-16">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" strokeWidth={1.75} />
+              <p className="text-sm text-muted-foreground mt-3">Loading items...</p>
             </div>
           )}
 
           {browsingWishlistId && browsingWishlist && (
-            <div className="space-y-2">
+            <div className="px-4 pb-4">
               {browsingWishlist.items.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-8">
-                  This wishlist has no items.
-                </p>
-              )}
-              {browsingWishlist.items.length > 0 && (
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm text-muted-foreground">
-                    {selectedItemIds.size} selected
-                  </span>
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={selectAll}
-                      data-testid="button-select-all"
-                    >
-                      Select All
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={deselectAll}
-                      data-testid="button-deselect-all"
-                    >
-                      Clear
-                    </Button>
-                  </div>
+                <div className="text-center py-12 px-4">
+                  <p className="text-muted-foreground">
+                    This wishlist is empty
+                  </p>
                 </div>
               )}
-              {browsingWishlist.items.map((item) => (
-                <Card
-                  key={item.id}
-                  className={`cursor-pointer transition-colors ${
-                    selectedItemIds.has(item.id) 
-                      ? "border-primary bg-primary/5" 
-                      : "hover-elevate"
-                  }`}
-                  onClick={() => toggleItem(item.id)}
-                  data-testid={`card-select-item-${item.id}`}
-                >
-                  <CardContent className="flex items-center gap-3 p-4">
-                    <Checkbox
-                      checked={selectedItemIds.has(item.id)}
-                      onCheckedChange={() => toggleItem(item.id)}
-                      data-testid={`checkbox-item-${item.id}`}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">{item.name}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <CategoryBadge category={item.category as Category} />
-                        {item.notes && (
-                          <span className="text-xs text-muted-foreground truncate">
-                            {item.notes}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    {selectedItemIds.has(item.id) && (
-                      <Check className="h-4 w-4 text-primary shrink-0" />
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+              
+              {browsingWishlist.items.length > 0 && (
+                <>
+                  <div className="flex items-center justify-between py-3 px-1 sticky top-0 bg-background z-10">
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {selectedItemIds.size} of {browsingWishlist.items.length} selected
+                    </span>
+                    <button
+                      onClick={allSelected ? deselectAll : selectAll}
+                      className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                      data-testid={allSelected ? "button-deselect-all" : "button-select-all"}
+                    >
+                      {allSelected ? "Deselect all" : "Select all"}
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {browsingWishlist.items.map((item) => {
+                      const isSelected = selectedItemIds.has(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => toggleItem(item.id)}
+                          className={`w-full flex items-center gap-4 p-4 rounded-xl text-left transition-all ${
+                            isSelected 
+                              ? "bg-primary/10 ring-2 ring-primary/20" 
+                              : "bg-muted/30 hover:bg-muted/50"
+                          }`}
+                          data-testid={`card-select-item-${item.id}`}
+                        >
+                          <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                            isSelected 
+                              ? "bg-primary border-primary" 
+                              : "border-muted-foreground/30"
+                          }`}>
+                            {isSelected && <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={2.5} />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className={`font-medium truncate ${isSelected ? "text-foreground" : "text-foreground/90"}`}>
+                              {item.name}
+                            </p>
+                            <div className="flex items-center gap-2 mt-1.5">
+                              <span className={`text-xs font-medium px-2 py-0.5 rounded-full capitalize ${categoryColors[item.category] || "bg-muted text-muted-foreground"}`}>
+                                {item.category}
+                              </span>
+                              {item.notes && (
+                                <span className="text-xs text-muted-foreground truncate">
+                                  {item.notes}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
 
         {browsingWishlistId && browsingWishlist && browsingWishlist.items.length > 0 && (
-          <div className="flex justify-end gap-2 pt-4 border-t">
-            <Button variant="outline" onClick={handleClose} data-testid="button-cancel-add">
-              Cancel
-            </Button>
-            <Button 
-              onClick={handleAddSelected}
-              disabled={selectedItemIds.size === 0 || copyItemsMutation.isPending}
-              data-testid="button-add-selected"
-            >
-              {copyItemsMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : null}
-              Add {selectedItemIds.size} Item{selectedItemIds.size !== 1 ? 's' : ''}
-            </Button>
+          <div className="px-6 py-4 border-t bg-muted/20">
+            <div className="flex gap-3">
+              <Button 
+                variant="outline" 
+                onClick={handleClose} 
+                className="flex-1"
+                data-testid="button-cancel-add"
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleAddSelected}
+                disabled={selectedItemIds.size === 0 || copyItemsMutation.isPending}
+                className="flex-1"
+                data-testid="button-add-selected"
+              >
+                {copyItemsMutation.isPending && (
+                  <Loader2 className="h-5 w-5 animate-spin mr-2" strokeWidth={1.75} />
+                )}
+                Add {selectedItemIds.size > 0 ? selectedItemIds.size : ""} item{selectedItemIds.size !== 1 ? 's' : ''}
+              </Button>
+            </div>
           </div>
         )}
       </DialogContent>
