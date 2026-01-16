@@ -68,8 +68,13 @@ export default function Dashboard() {
     enabled: !!user,
   });
 
-  const { data: selectedWishlist, isLoading: wishlistLoading } = useQuery<WishlistWithItems>({
+  const { data: selectedWishlist, isLoading: wishlistLoading, error: wishlistError } = useQuery<WishlistWithItems>({
     queryKey: ["/api/wishlists", selectedWishlistId],
+    queryFn: async () => {
+      const res = await fetch(`/api/wishlists/${selectedWishlistId}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch wishlist");
+      return res.json();
+    },
     enabled: !!selectedWishlistId,
   });
 
@@ -222,7 +227,53 @@ export default function Dashboard() {
     );
   }
 
-  if (selectedWishlistId && selectedWishlist) {
+  if (selectedWishlistId) {
+    if (wishlistLoading) {
+      return (
+        <div className="min-h-screen bg-background">
+          <Header />
+          <main className="container px-4 py-8 md:px-8 max-w-4xl mx-auto">
+            <Button 
+              variant="ghost" 
+              onClick={() => setSelectedWishlistId(null)} 
+              className="gap-2 mb-4"
+              data-testid="button-back-to-wishlists"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Wishlists
+            </Button>
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    if (wishlistError || !selectedWishlist) {
+      return (
+        <div className="min-h-screen bg-background">
+          <Header />
+          <main className="container px-4 py-8 md:px-8 max-w-4xl mx-auto">
+            <Button 
+              variant="ghost" 
+              onClick={() => setSelectedWishlistId(null)} 
+              className="gap-2 mb-4"
+              data-testid="button-back-to-wishlists"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Wishlists
+            </Button>
+            <Card>
+              <CardContent className="py-12 text-center">
+                <p className="text-destructive">Failed to load wishlist. Please try again.</p>
+              </CardContent>
+            </Card>
+          </main>
+        </div>
+      );
+    }
+
     const Icon = wishlistTypeIcons[selectedWishlist.type as WishlistType] || List;
     
     return (
@@ -264,24 +315,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {wishlistLoading && (
-            <div className="space-y-4">
-              {[1, 2, 3].map((i) => (
-                <Card key={i}>
-                  <CardHeader>
-                    <Skeleton className="h-6 w-48" />
-                    <Skeleton className="h-4 w-24 mt-2" />
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-3/4 mt-2" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-
-          {!wishlistLoading && selectedWishlist?.items?.length === 0 && (
+          {selectedWishlist.items.length === 0 && (
             <Card className="border-dashed">
               <CardContent className="py-12 text-center">
                 <div className="rounded-full bg-muted p-4 w-fit mx-auto mb-4">
@@ -299,7 +333,7 @@ export default function Dashboard() {
             </Card>
           )}
 
-          {!wishlistLoading && selectedWishlist?.items && selectedWishlist.items.length > 0 && (
+          {selectedWishlist.items.length > 0 && (
             <div className="space-y-4">
               {selectedWishlist.items.map((item) => (
                 <ItemCard
