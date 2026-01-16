@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Plus, Gift, Loader2, Baby, Heart, Home, Cake, List, ArrowLeft, Trash2 } from "lucide-react";
+import { Plus, Gift, Loader2, Baby, Heart, Home, Cake, List, ArrowLeft, Trash2, FolderPlus } from "lucide-react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemCard } from "@/components/item-card";
 import { ItemForm } from "@/components/item-form";
 import { ShareDialog } from "@/components/share-dialog";
+import { AddFromWishlistsDialog } from "@/components/add-from-wishlists-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -333,6 +334,19 @@ export default function Dashboard() {
             <div className="flex gap-2 flex-wrap">
               {selectedWishlist.shareToken && (
                 <ShareDialog shareToken={selectedWishlist.shareToken} />
+              )}
+              {wishlists && wishlists.filter(w => w.id !== selectedWishlistId).length > 0 && (
+                <AddFromWishlistsDialog
+                  targetWishlistId={selectedWishlistId!}
+                  targetWishlistTitle={selectedWishlist.title}
+                  otherWishlists={wishlists.filter(w => w.id !== selectedWishlistId)}
+                  trigger={
+                    <Button variant="outline" className="gap-2" data-testid="button-add-from-wishlists">
+                      <FolderPlus className="h-4 w-4" />
+                      Add from Wishlists
+                    </Button>
+                  }
+                />
               )}
               <Button onClick={() => setIsFormOpen(true)} className="gap-2" data-testid="button-add-item">
                 <Plus className="h-4 w-4" />

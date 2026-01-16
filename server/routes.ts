@@ -288,20 +288,13 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/items/:id/copy", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/items/copy-bulk", isAuthenticated, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
-      const itemId = parseInt(req.params.id);
-      const { targetWishlistId } = req.body;
+      const { itemIds, targetWishlistId } = req.body;
       
-      const existingItem = await storage.getItemById(itemId);
-      if (!existingItem) {
-        return res.status(404).json({ message: "Item not found" });
-      }
-
-      const sourceWishlist = await storage.getWishlistById(existingItem.wishlistId);
-      if (!sourceWishlist || sourceWishlist.userId !== userId) {
-        return res.status(403).json({ message: "Not authorized to copy this item" });
+      if (!Array.isArray(itemIds) || itemIds.length === 0) {
+        return res.status(400).json({ message: "No items to copy" });
       }
 
       const targetWishlist = await storage.getWishlistById(targetWishlistId);
@@ -309,23 +302,34 @@ export async function registerRoutes(
         return res.status(403).json({ message: "Not authorized to copy to this wishlist" });
       }
 
-      const newItem = await storage.createItem({
-        wishlistId: targetWishlistId,
-        name: existingItem.name,
-        category: existingItem.category as Category,
-        conditionPreference: existingItem.conditionPreference as ConditionPreference | null,
-        notes: existingItem.notes,
-        link: existingItem.link,
-      });
+      const copiedItems = [];
+      for (const itemId of itemIds) {
+        const existingItem = await storage.getItemById(itemId);
+        if (!existingItem) continue;
 
-      if (existingItem.sustainabilityInsight) {
-        await storage.updateItemSustainabilityInsight(newItem.id, existingItem.sustainabilityInsight as SustainabilityInsight);
+        const sourceWishlist = await storage.getWishlistById(existingItem.wishlistId);
+        if (!sourceWishlist || sourceWishlist.userId !== userId) continue;
+
+        const newItem = await storage.createItem({
+          wishlistId: targetWishlistId,
+          name: existingItem.name,
+          category: existingItem.category as Category,
+          conditionPreference: existingItem.conditionPreference as ConditionPreference | null,
+          notes: existingItem.notes,
+          link: existingItem.link,
+        });
+
+        if (existingItem.sustainabilityInsight) {
+          await storage.updateItemSustainabilityInsight(newItem.id, existingItem.sustainabilityInsight as SustainabilityInsight);
+        }
+
+        copiedItems.push(newItem);
       }
 
-      res.status(201).json(newItem);
+      res.status(201).json({ copied: copiedItems.length, items: copiedItems });
     } catch (error) {
-      console.error("Error copying item:", error);
-      res.status(500).json({ message: "Failed to copy item" });
+      console.error("Error copying items:", error);
+      res.status(500).json({ message: "Failed to copy items" });
     }
   });
 
