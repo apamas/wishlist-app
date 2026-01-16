@@ -3,7 +3,8 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CategoryBadge } from "@/components/category-badge";
-import type { Item, Category, ConditionPreference } from "@shared/schema";
+import { SustainabilityBadge } from "@/components/sustainability-badge";
+import type { Item, Category, ConditionPreference, SustainabilityInsight } from "@shared/schema";
 
 interface ItemCardProps {
   item: Item;
@@ -12,6 +13,7 @@ interface ItemCardProps {
   onEdit?: () => void;
   onDelete?: () => void;
   onPurchase?: () => void;
+  isLoadingInsight?: boolean;
 }
 
 const conditionLabels: Record<string, string> = {
@@ -28,6 +30,7 @@ export function ItemCard({
   onEdit,
   onDelete,
   onPurchase,
+  isLoadingInsight = false,
 }: ItemCardProps) {
   const isProduct = item.category === "product";
   const hasLink = item.link && item.link.trim() !== "";
@@ -86,6 +89,12 @@ export function ItemCard({
             {item.notes}
           </p>
         )}
+
+        <SustainabilityBadge 
+          insight={item.sustainabilityInsight as SustainabilityInsight} 
+          category={item.category as Category}
+          isLoading={isLoadingInsight}
+        />
 
         {hasLink && (
           <Button

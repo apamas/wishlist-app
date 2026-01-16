@@ -24,6 +24,14 @@ export const conditionPreferenceEnum = z.enum([
 ]);
 export type ConditionPreference = z.infer<typeof conditionPreferenceEnum>;
 
+export const sustainabilityInsightSchema = z.object({
+  impactLevel: z.enum(["low", "medium", "high"]),
+  explanation: z.string().optional(),
+  alternatives: z.array(z.string()).optional(),
+  cachedAt: z.string().optional(),
+});
+export type SustainabilityInsight = z.infer<typeof sustainabilityInsightSchema>;
+
 export const items = pgTable("items", {
   id: serial("id").primaryKey(),
   wishlistId: serial("wishlist_id").notNull(),
@@ -32,6 +40,7 @@ export const items = pgTable("items", {
   category: text("category").notNull().default("product"),
   notes: text("notes"),
   conditionPreference: text("condition_preference"),
+  sustainabilityInsight: jsonb("sustainability_insight").$type<SustainabilityInsight>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

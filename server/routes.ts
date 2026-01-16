@@ -3,9 +3,80 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
 import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
-import { insertItemSchema, insertPurchaseSchema, updateItemSchema } from "@shared/schema";
+import { insertItemSchema, insertPurchaseSchema, updateItemSchema, type Category, type SustainabilityInsight, type ConditionPreference } from "@shared/schema";
+import OpenAI from "openai";
 
 const objectStorageService = new ObjectStorageService();
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
+
+function getRuleBasedInsight(category: Category, conditionPreference: ConditionPreference | null): SustainabilityInsight {
+  if (category === "experience") {
+    return {
+      impactLevel: "low",
+      explanation: "Experiences typically have a lower environmental impact than physical products as they don't require manufacturing, shipping, or packaging.",
+    };
+  }
+  if (conditionPreference === "prefer_secondhand" || conditionPreference === "must_be_secondhand") {
+    return {
+      impactLevel: "low",
+      explanation: "Second-hand items extend product lifecycles and reduce demand for new manufacturing, significantly lowering environmental impact.",
+    };
+  }
+  return {
+    impactLevel: "medium",
+    explanation: "Physical products have varying environmental impacts depending on materials, manufacturing processes, and shipping distances.",
+  };
+}
+
+async function generateAIInsight(item: {
+  name: string;
+  category: string;
+  conditionPreference?: string | null;
+}): Promise<SustainabilityInsight> {
+  try {
+    const conditionText = item.conditionPreference === "must_be_secondhand" || item.conditionPreference === "prefer_secondhand" 
+      ? "Open to second-hand" 
+      : "New";
+    
+    const prompt = `You are a sustainability expert. Analyze the environmental impact of this wishlist item and provide helpful, non-judgmental insights.
+
+Item: ${item.name}
+Category: ${item.category}
+Condition: ${conditionText}
+
+Provide a JSON response with:
+1. "impactLevel": "low", "medium", or "high"
+2. "explanation": A brief, informational explanation (2-3 sentences max) about the sustainability considerations
+3. "alternatives": An array of 1-2 more sustainable alternatives if applicable (empty array if none)
+
+Be informational and helpful, not judgmental. Focus on empowering the user with knowledge.`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content: prompt }],
+      response_format: { type: "json_object" },
+      max_tokens: 500,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) throw new Error("No response from AI");
+
+    const parsed = JSON.parse(content);
+    return {
+      impactLevel: parsed.impactLevel || "medium",
+      explanation: parsed.explanation || "Unable to generate sustainability insights.",
+      alternatives: parsed.alternatives || [],
+      cachedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    console.error("AI insight generation failed:", error);
+    return getRuleBasedInsight(item.category as Category, item.conditionPreference as ConditionPreference | null);
+  }
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -61,6 +132,15 @@ export async function registerRoutes(
       });
 
       const item = await storage.createItem(validatedData);
+
+      generateAIInsight({
+        name: item.name,
+        category: item.category,
+        conditionPreference: item.conditionPreference,
+      }).then(insight => {
+        storage.updateItemSustainabilityInsight(item.id, insight);
+      }).catch(console.error);
+
       res.status(201).json(item);
     } catch (error: any) {
       console.error("Error creating item:", error);
@@ -89,6 +169,17 @@ export async function registerRoutes(
 
       const validatedData = updateItemSchema.parse(req.body);
       const item = await storage.updateItem(itemId, validatedData);
+
+      if (item) {
+        generateAIInsight({
+          name: item.name,
+          category: item.category,
+          conditionPreference: item.conditionPreference,
+        }).then(insight => {
+          storage.updateItemSustainabilityInsight(item.id, insight);
+        }).catch(console.error);
+      }
+
       res.json(item);
     } catch (error) {
       console.error("Error updating item:", error);
