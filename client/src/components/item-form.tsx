@@ -20,7 +20,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -32,24 +31,52 @@ import type { Item } from "@shared/schema";
 
 const itemFormSchema = z.object({
   name: z.string().min(1, "Name is required").max(100, "Name is too long"),
-  link: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
-  category: z.enum(["product", "experience", "secondhand"]),
+  link: z.string().optional(),
+  category: z.enum(["product", "experience"]),
   notes: z.string().max(500, "Notes are too long").optional(),
-  material: z.enum([
-    "plastic",
-    "metal",
-    "wood",
-    "fabric",
-    "leather",
-    "glass",
-    "paper",
-    "mixed",
-    "other",
-    "unknown",
-  ]),
-  brand: z.string().max(100, "Brand name is too long").optional(),
-  isNew: z.boolean(),
-  mustBeNew: z.boolean(),
+  conditionPreference: z.enum([
+    "must_be_new",
+    "prefer_new",
+    "prefer_secondhand",
+    "must_be_secondhand",
+  ]).nullable().optional(),
+}).superRefine((data, ctx) => {
+  if (data.category === "product") {
+    if (!data.link || data.link.trim() === "") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Link is required for products",
+        path: ["link"],
+      });
+    } else {
+      try {
+        new URL(data.link);
+      } catch {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please enter a valid URL",
+          path: ["link"],
+        });
+      }
+    }
+    if (!data.conditionPreference) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Condition preference is required for products",
+        path: ["conditionPreference"],
+      });
+    }
+  } else if (data.category === "experience" && data.link && data.link.trim() !== "") {
+    try {
+      new URL(data.link);
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter a valid URL",
+        path: ["link"],
+      });
+    }
+  }
 });
 
 type ItemFormValues = z.infer<typeof itemFormSchema>;
@@ -62,23 +89,16 @@ interface ItemFormProps {
   isLoading?: boolean;
 }
 
-const materialOptions = [
-  { value: "unknown", label: "Not sure" },
-  { value: "plastic", label: "Plastic" },
-  { value: "metal", label: "Metal" },
-  { value: "wood", label: "Wood" },
-  { value: "fabric", label: "Fabric/Textile" },
-  { value: "leather", label: "Leather" },
-  { value: "glass", label: "Glass" },
-  { value: "paper", label: "Paper/Cardboard" },
-  { value: "mixed", label: "Mixed materials" },
-  { value: "other", label: "Other" },
-];
-
 const categoryOptions = [
   { value: "product", label: "Product" },
   { value: "experience", label: "Experience" },
-  { value: "secondhand", label: "Second-hand" },
+];
+
+const conditionOptions = [
+  { value: "must_be_new", label: "Must be new" },
+  { value: "prefer_new", label: "Prefer new (secondhand ok)" },
+  { value: "prefer_secondhand", label: "Prefer secondhand" },
+  { value: "must_be_secondhand", label: "Must be secondhand" },
 ];
 
 export function ItemForm({ open, onOpenChange, onSubmit, item, isLoading }: ItemFormProps) {
@@ -89,15 +109,18 @@ export function ItemForm({ open, onOpenChange, onSubmit, item, isLoading }: Item
       link: item?.link || "",
       category: (item?.category as ItemFormValues["category"]) || "product",
       notes: item?.notes || "",
-      material: (item?.material as ItemFormValues["material"]) || "unknown",
-      brand: item?.brand || "",
-      isNew: item?.isNew ?? true,
-      mustBeNew: item?.mustBeNew ?? false,
+      conditionPreference: (item?.conditionPreference as ItemFormValues["conditionPreference"]) || "prefer_new",
     },
   });
 
+  const watchCategory = form.watch("category");
+
   function handleSubmit(values: ItemFormValues) {
-    onSubmit(values);
+    const submitValues = {
+      ...values,
+      conditionPreference: values.category === "experience" ? null : values.conditionPreference,
+    };
+    onSubmit(submitValues);
   }
 
   return (
@@ -128,25 +151,10 @@ export function ItemForm({ open, onOpenChange, onSubmit, item, isLoading }: Item
 
             <FormField
               control={form.control}
-              name="link"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Product Link</FormLabel>
-                  <FormControl>
-                    <Input placeholder="https://..." {...field} data-testid="input-item-link" />
-                  </FormControl>
-                  <FormDescription>Optional link to the product page</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category</FormLabel>
+                  <FormLabel>Category *</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger data-testid="select-item-category">
@@ -168,6 +176,60 @@ export function ItemForm({ open, onOpenChange, onSubmit, item, isLoading }: Item
 
             <FormField
               control={form.control}
+              name="link"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    {watchCategory === "product" ? "Link *" : "Link"}
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder="https://..." {...field} data-testid="input-item-link" />
+                  </FormControl>
+                  <FormDescription>
+                    {watchCategory === "product" 
+                      ? "Where can someone buy this?" 
+                      : "Optional booking or info link"}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {watchCategory === "product" && (
+              <FormField
+                control={form.control}
+                name="conditionPreference"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Condition Preference *</FormLabel>
+                    <Select 
+                      onValueChange={field.onChange} 
+                      defaultValue={field.value || "prefer_new"}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="select-condition-preference">
+                          <SelectValue placeholder="Select condition preference" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {conditionOptions.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Let gift-givers know if you're open to secondhand items
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
+            <FormField
+              control={form.control}
               name="notes"
               render={({ field }) => (
                 <FormItem>
@@ -184,92 +246,6 @@ export function ItemForm({ open, onOpenChange, onSubmit, item, isLoading }: Item
                 </FormItem>
               )}
             />
-
-            <FormField
-              control={form.control}
-              name="material"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Primary Material</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger data-testid="select-item-material">
-                        <SelectValue placeholder="Select material" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {materialOptions.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormDescription>Helps provide sustainability insights</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="brand"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Brand</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Optional brand name" {...field} data-testid="input-item-brand" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="space-y-4 rounded-lg border p-4">
-              <FormField
-                control={form.control}
-                name="isNew"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center justify-between">
-                    <div className="space-y-0.5">
-                      <FormLabel className="text-base">Looking for new</FormLabel>
-                      <FormDescription>
-                        Is this item expected to be brand new?
-                      </FormDescription>
-                    </div>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        data-testid="switch-item-new"
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="mustBeNew"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center justify-between">
-                    <div className="space-y-0.5">
-                      <FormLabel className="text-base">Must be new?</FormLabel>
-                      <FormDescription>
-                        Only accept brand new items
-                      </FormDescription>
-                    </div>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        data-testid="switch-item-must-new"
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-            </div>
 
             <div className="flex gap-3 pt-4">
               <Button

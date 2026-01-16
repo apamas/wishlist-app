@@ -1,10 +1,9 @@
-import { ExternalLink, Pencil, Trash2, Gift, CheckCircle } from "lucide-react";
+import { ExternalLink, Pencil, Trash2, Gift, CheckCircle, ShoppingCart, Calendar } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { CategoryBadge } from "@/components/category-badge";
-import { SustainabilityBadge } from "@/components/sustainability-badge";
-import { SecondHandLinks } from "@/components/secondhand-links";
-import type { Item, Category, SustainabilityInsight } from "@shared/schema";
+import type { Item, Category, ConditionPreference } from "@shared/schema";
 
 interface ItemCardProps {
   item: Item;
@@ -13,8 +12,14 @@ interface ItemCardProps {
   onEdit?: () => void;
   onDelete?: () => void;
   onPurchase?: () => void;
-  isLoadingInsight?: boolean;
 }
+
+const conditionLabels: Record<string, string> = {
+  must_be_new: "Must be new",
+  prefer_new: "Prefer new",
+  prefer_secondhand: "Prefer secondhand",
+  must_be_secondhand: "Must be secondhand",
+};
 
 export function ItemCard({
   item,
@@ -23,8 +28,10 @@ export function ItemCard({
   onEdit,
   onDelete,
   onPurchase,
-  isLoadingInsight = false,
 }: ItemCardProps) {
+  const isProduct = item.category === "product";
+  const hasLink = item.link && item.link.trim() !== "";
+
   return (
     <Card className={`transition-opacity ${isPurchased && !isOwner ? "opacity-50" : ""}`} data-testid={`card-item-${item.id}`}>
       <CardHeader className="pb-3">
@@ -35,6 +42,11 @@ export function ItemCard({
             </h3>
             <div className="flex flex-wrap items-center gap-2">
               <CategoryBadge category={item.category as Category} />
+              {isProduct && item.conditionPreference && (
+                <Badge variant="outline" className="text-xs">
+                  {conditionLabels[item.conditionPreference] || item.conditionPreference}
+                </Badge>
+              )}
               {isPurchased && isOwner && (
                 <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
                   <CheckCircle className="h-3 w-3" />
@@ -69,45 +81,35 @@ export function ItemCard({
       </CardHeader>
       
       <CardContent className="space-y-3">
-        {item.link && (
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-            data-testid={`link-item-url-${item.id}`}
-          >
-            View product
-            <ExternalLink className="h-3 w-3" />
-          </a>
-        )}
-        
         {item.notes && (
           <p className="text-sm text-muted-foreground" data-testid={`text-item-notes-${item.id}`}>
             {item.notes}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-          {item.brand && <span>Brand: {item.brand}</span>}
-          {item.material && item.material !== "unknown" && (
-            <span>Material: {item.material}</span>
-          )}
-          {!item.isNew && <span className="text-green-600 dark:text-green-400">Open to second-hand</span>}
-          {item.mustBeNew && <span>Must be new</span>}
-        </div>
-
-        <SustainabilityBadge 
-          insight={item.sustainabilityInsight as SustainabilityInsight} 
-          category={item.category as Category}
-          isLoading={isLoadingInsight}
-        />
-
-        {!item.mustBeNew && item.category !== "experience" && (
-          <div className="pt-2">
-            <p className="text-xs text-muted-foreground mb-2">Find it second-hand:</p>
-            <SecondHandLinks itemName={item.name} />
-          </div>
+        {hasLink && (
+          <Button
+            variant="default"
+            size="sm"
+            className="gap-2"
+            asChild
+            data-testid={`button-buy-item-${item.id}`}
+          >
+            <a href={item.link!} target="_blank" rel="noopener noreferrer">
+              {isProduct ? (
+                <>
+                  <ShoppingCart className="h-4 w-4" />
+                  Buy
+                </>
+              ) : (
+                <>
+                  <Calendar className="h-4 w-4" />
+                  Book
+                </>
+              )}
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </Button>
         )}
       </CardContent>
 
@@ -115,6 +117,7 @@ export function ItemCard({
         <CardFooter className="pt-0">
           <Button
             onClick={onPurchase}
+            variant="outline"
             className="w-full gap-2"
             data-testid={`button-purchase-item-${item.id}`}
           >
