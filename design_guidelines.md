@@ -8,14 +8,22 @@
 ---
 
 ## Typography
-- **Primary Font**: Inter via Google Fonts
-- **Headings**: 
-  - H1: text-3xl font-semibold (wishlist titles, page headers)
-  - H2: text-xl font-semibold (section headers)
-  - H3: text-lg font-medium (item names, card titles)
-- **Body**: text-base font-normal (descriptions, notes)
-- **Small**: text-sm (metadata, helper text, sustainability insights)
-- **Hierarchy**: Use weight variation (font-normal, font-medium, font-semibold) over size changes for mobile readability
+**Primary Font**: Poppins via Google Fonts (weights: 400, 500, 600, 700 only)
+
+### Type Scale
+- **H1**: 2rem (32px), weight 700, line-height 1.2, letter-spacing -0.02em
+- **H2**: 1.5rem (24px), weight 600, line-height 1.2, letter-spacing -0.02em  
+- **H3**: 1.25rem (20px), weight 600, line-height 1.2, letter-spacing -0.02em
+- **H4**: 1.125rem (18px), weight 500, line-height 1.2, letter-spacing -0.02em
+- **Body**: 1rem (16px), weight 400, line-height 1.6
+- **Small/Captions**: 0.875rem (14px), weight 400, line-height 1.5
+
+### Rules
+- Minimum font size: 14px (except for rare captions)
+- Headings use tight line height (1.2) and slight negative letter-spacing (-0.02em)
+- Body text uses Poppins at 16px base with relaxed line-height (1.6)
+- Buttons use Poppins 500 with subtle letter-spacing (0.01em) and sentence case
+- Weight hierarchy: 400 (body) → 500 (buttons, emphasis) → 600 (headings) → 700 (page titles)
 
 ---
 
@@ -109,8 +117,17 @@
 
 ---
 
-## Images
-No hero image needed for this utility application. Icon usage only:
-- **Icons**: Heroicons via CDN
-- Use outline style for most UI elements, solid for active states
-- Common icons: Plus (add item), Pencil (edit), Trash (delete), Share (share link), Gift (purchase), Leaf (sustainability), External link (second-hand)
+## Icons
+**Library**: Lucide React (consistent stroke style)
+
+### Icon Rules
+- **Default size**: 20-24px (h-5 w-5 or h-6 w-6 in Tailwind)
+- **Stroke width**: 1.5-2 (use strokeWidth={1.75} for consistency)
+- **Usage**: Navigation and actions only - avoid decorative icons
+- **Labels**: Always pair unclear icons with text labels for accessibility
+
+### Common Icons
+- Plus (add item), Pencil (edit), Trash2 (delete)
+- Share2 (share link), Gift (purchase), Leaf (sustainability)
+- ExternalLink (external links), ArrowLeft (back navigation)
+- ChevronRight (navigation affordance), Check (selection)
