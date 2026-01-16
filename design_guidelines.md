@@ -1,9 +1,53 @@
 # Wishlist App Design Guidelines
 
 ## Design Approach
-**System-Based Approach**: Drawing from Apple Human Interface Guidelines and Material Design for a clean, utility-focused experience that prioritizes clarity and ease of use on mobile devices.
+**Modern, 2026-feeling UI**: Clean, airy, friendly, slightly premium. Mobile-first, responsive, accessible (WCAG AA).
 
-**Core Principle**: Calm, uncluttered interface that makes wishlist management and gift coordination effortless.
+**Core Principle**: Neutral-first interface with primary accent color used sparingly (~5-10% of UI). Calm, uncluttered experience.
+
+---
+
+## Color System (Token-Based)
+All colors are defined as CSS variables. Never use hardcoded colors in components.
+
+### Light Mode
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--bg` | #F7F7F6 | Page background |
+| `--surface` | #FFFFFF | Cards, dialogs |
+| `--surface-2` | #F1F1EF | Secondary surfaces |
+| `--border` | #E3E3DE | All borders |
+| `--text` | #121212 | Primary text |
+| `--text-muted` | #5C5C5C | Secondary text |
+| `--primary` | #1D4ED8 | CTAs, links, focus (use sparingly) |
+| `--primary-contrast` | #FFFFFF | Text on primary |
+| `--success` | #16A34A | Success states |
+| `--danger` | #DC2626 | Error/destructive states |
+| `--focus` | #1D4ED8 | Focus rings |
+
+### Dark Mode
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--bg` | #0B0F19 | Page background |
+| `--surface` | #111827 | Cards, dialogs |
+| `--surface-2` | #0F172A | Secondary surfaces |
+| `--border` | #233047 | All borders |
+| `--text` | #F3F4F6 | Primary text |
+| `--text-muted` | #9CA3AF | Secondary text |
+| `--primary` | #60A5FA | CTAs, links, focus |
+| `--primary-contrast` | #0B0F19 | Text on primary |
+| `--success` | #22C55E | Success states |
+| `--danger` | #F87171 | Error/destructive states |
+| `--focus` | #60A5FA | Focus rings |
+
+### Usage Rules
+- **Neutral-first**: Cards, lists, forms use neutral surfaces and borders
+- **Primary accent**: Only for CTAs, links, and focus states (~5-10% of UI)
+- **Primary button**: `bg-primary text-primary-foreground`
+- **Secondary button**: `bg-transparent border-border text-foreground`
+- **Inputs**: `bg-card border-border`, focus ring uses `--focus`
+- **WCAG AA contrast**: Ensure 4.5:1 for text, 3:1 for large text
+- **44px tap targets**: Minimum touch target size for accessibility
 
 ---
 

@@ -2,167 +2,186 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+/* LIGHT MODE - Token-based color system */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
-  --background: 0 0% 100%;
-  --foreground: 0 0% 9%;
-  --border: 0 0% 91%;
-  --card: 0 0% 98%;
-  --card-foreground: 0 0% 9%;
-  --card-border: 0 0% 95%;
-  --sidebar: 0 0% 96%;
-  --sidebar-foreground: 0 0% 9%;
-  --sidebar-border: 0 0% 93%;
-  --sidebar-primary: 142 76% 36%;
-  --sidebar-primary-foreground: 144 70% 97%;
-  --sidebar-accent: 0 0% 92%;
-  --sidebar-accent-foreground: 0 0% 9%;
-  --sidebar-ring: 142 76% 36%;
-  --popover: 0 0% 94%;
-  --popover-foreground: 0 0% 9%;
-  --popover-border: 0 0% 90%;
-  --primary: 142 76% 36%;
-  --primary-foreground: 144 70% 97%;
-  --secondary: 0 0% 90%;
-  --secondary-foreground: 0 0% 9%;
-  --muted: 0 0% 92%;
-  --muted-foreground: 0 0% 45%;
-  --accent: 142 18% 90%;
-  --accent-foreground: 142 20% 20%;
-  --destructive: 0 84% 42%;
-  --destructive-foreground: 0 85% 97%;
-  --input: 0 0% 75%;
-  --ring: 142 76% 36%;
-  --chart-1: 142 76% 36%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
+
+  /* Core semantic tokens */
+  --bg: 60 4% 97%;
+  --surface: 0 0% 100%;
+  --surface-2: 60 5% 94%;
+  --text: 0 0% 7%;
+  --text-muted: 0 0% 36%;
+  --focus: 221 83% 48%;
+
+  /* Map to existing Tailwind tokens */
+  --background: 60 4% 97%;
+  --foreground: 0 0% 7%;
+  --border: 50 7% 88%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 7%;
+  --card-border: 50 7% 88%;
+  --sidebar: 60 5% 94%;
+  --sidebar-foreground: 0 0% 7%;
+  --sidebar-border: 50 7% 88%;
+  --sidebar-primary: 221 83% 48%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 60 5% 94%;
+  --sidebar-accent-foreground: 0 0% 7%;
+  --sidebar-ring: 221 83% 48%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 7%;
+  --popover-border: 50 7% 88%;
+
+  /* Primary accent (use sparingly ~5-10%) */
+  --primary: 221 83% 48%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary/neutral */
+  --secondary: 60 5% 94%;
+  --secondary-foreground: 0 0% 7%;
+
+  /* Muted states */
+  --muted: 60 5% 94%;
+  --muted-foreground: 0 0% 36%;
+
+  /* Accent (maps to primary for consistency) */
+  --accent: 221 20% 94%;
+  --accent-foreground: 221 83% 48%;
+
+  /* Semantic colors */
+  --destructive: 0 74% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 142 72% 37%;
+  --success-foreground: 0 0% 100%;
+
+  --input: 50 7% 88%;
+  --ring: 221 83% 48%;
+
+  /* Charts */
+  --chart-1: 221 83% 48%;
+  --chart-2: 142 72% 37%;
+  --chart-3: 0 74% 50%;
   --chart-4: 43 74% 49%;
-  --chart-5: 27 87% 35%;
+  --chart-5: 280 60% 50%;
+
+  /* Typography */
   --font-sans: 'Poppins', sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: 'JetBrains Mono', monospace;
+
+  /* Spacing & radius */
   --radius: .5rem;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.03);
+  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.04);
+  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.05);
+  --shadow: 0px 2px 4px 0px hsl(0 0% 0% / 0.05);
+  --shadow-md: 0px 4px 6px -1px hsl(0 0% 0% / 0.07);
+  --shadow-lg: 0px 10px 15px -3px hsl(0 0% 0% / 0.08);
+  --shadow-xl: 0px 20px 25px -5px hsl(0 0% 0% / 0.08);
+  --shadow-2xl: 0px 25px 50px -12px hsl(0 0% 0% / 0.15);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
-/* Fallback for older browsers */
+  /* Border fallbacks */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
-  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --sidebar-accent-border: hsl(var(--sidebar-accent));
-  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --primary-border: hsl(var(--primary));
-  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
-  --secondary-border: hsl(var(--secondary));
-  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
-  --muted-border: hsl(var(--muted));
-  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
+  --secondary-border: hsl(var(--border));
+  --muted-border: hsl(var(--border));
   --accent-border: hsl(var(--accent));
-  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
-  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
+/* DARK MODE - Token-based color system */
 .dark {
   --button-outline: rgba(255,255,255, .10);
   --badge-outline: rgba(255,255,255, .05);
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
-  --background: 0 0% 9%;
-  --foreground: 0 0% 98%;
-  --border: 0 0% 16%;
-  --card: 0 0% 11%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 0 0% 14%;
-  --sidebar: 0 0% 13%;
-  --sidebar-foreground: 0 0% 98%;
-  --sidebar-border: 0 0% 16%;
-  --sidebar-primary: 142 70% 45%;
-  --sidebar-primary-foreground: 144 65% 11%;
-  --sidebar-accent: 0 0% 16%;
-  --sidebar-accent-foreground: 0 0% 98%;
-  --sidebar-ring: 142 70% 45%;
-  --popover: 0 0% 15%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 0 0% 18%;
-  --primary: 142 70% 45%;
-  --primary-foreground: 144 65% 11%;
-  --secondary: 0 0% 18%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 0 0% 17%;
-  --muted-foreground: 0 0% 63%;
-  --accent: 142 15% 18%;
-  --accent-foreground: 142 18% 85%;
-  --destructive: 0 75% 42%;
-  --destructive-foreground: 0 85% 97%;
-  --input: 0 0% 30%;
-  --ring: 142 70% 45%;
-  --chart-1: 142 70% 65%;
-  --chart-2: 173 58% 60%;
-  --chart-3: 197 37% 70%;
+
+  /* Core semantic tokens */
+  --bg: 222 40% 7%;
+  --surface: 222 41% 11%;
+  --surface-2: 222 47% 11%;
+  --text: 220 14% 96%;
+  --text-muted: 218 11% 65%;
+  --focus: 213 94% 68%;
+
+  /* Map to existing Tailwind tokens */
+  --background: 222 40% 7%;
+  --foreground: 220 14% 96%;
+  --border: 217 35% 21%;
+  --card: 222 41% 11%;
+  --card-foreground: 220 14% 96%;
+  --card-border: 217 35% 21%;
+  --sidebar: 222 47% 11%;
+  --sidebar-foreground: 220 14% 96%;
+  --sidebar-border: 217 35% 21%;
+  --sidebar-primary: 213 94% 68%;
+  --sidebar-primary-foreground: 222 40% 7%;
+  --sidebar-accent: 222 47% 15%;
+  --sidebar-accent-foreground: 220 14% 96%;
+  --sidebar-ring: 213 94% 68%;
+  --popover: 222 41% 11%;
+  --popover-foreground: 220 14% 96%;
+  --popover-border: 217 35% 21%;
+
+  /* Primary accent (use sparingly ~5-10%) */
+  --primary: 213 94% 68%;
+  --primary-foreground: 222 40% 7%;
+
+  /* Secondary/neutral */
+  --secondary: 222 47% 15%;
+  --secondary-foreground: 220 14% 96%;
+
+  /* Muted states */
+  --muted: 222 47% 15%;
+  --muted-foreground: 218 11% 65%;
+
+  /* Accent (maps to primary for consistency) */
+  --accent: 213 30% 18%;
+  --accent-foreground: 213 94% 68%;
+
+  /* Semantic colors */
+  --destructive: 0 91% 71%;
+  --destructive-foreground: 222 40% 7%;
+  --success: 142 71% 45%;
+  --success-foreground: 222 40% 7%;
+
+  --input: 217 35% 21%;
+  --ring: 213 94% 68%;
+
+  /* Charts */
+  --chart-1: 213 94% 68%;
+  --chart-2: 142 71% 45%;
+  --chart-3: 0 91% 71%;
   --chart-4: 43 74% 65%;
-  --chart-5: 27 87% 60%;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --chart-5: 280 60% 65%;
 
-/* Fallback for older browsers */
+  /* Shadows (subtler in dark mode) */
+  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.2);
+  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.3);
+  --shadow: 0px 2px 4px 0px hsl(0 0% 0% / 0.3);
+  --shadow-md: 0px 4px 6px -1px hsl(0 0% 0% / 0.35);
+  --shadow-lg: 0px 10px 15px -3px hsl(0 0% 0% / 0.4);
+  --shadow-xl: 0px 20px 25px -5px hsl(0 0% 0% / 0.4);
+  --shadow-2xl: 0px 25px 50px -12px hsl(0 0% 0% / 0.5);
+
+  /* Border fallbacks */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
-  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --sidebar-accent-border: hsl(var(--sidebar-accent));
-  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --primary-border: hsl(var(--primary));
-  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
-  --secondary-border: hsl(var(--secondary));
-  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
-  --muted-border: hsl(var(--muted));
-  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
+  --secondary-border: hsl(var(--border));
+  --muted-border: hsl(var(--border));
   --accent-border: hsl(var(--accent));
-  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-
-  /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
-  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
 @layer base {
