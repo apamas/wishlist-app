@@ -86,16 +86,47 @@ export async function registerRoutes(
   registerAuthRoutes(app);
   registerObjectStorageRoutes(app);
 
-  app.get("/api/wishlist", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/wishlists", isAuthenticated, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
-      let wishlist = await storage.getWishlistByUserId(userId);
+      const wishlists = await storage.getWishlistsByUserId(userId);
+      res.json(wishlists);
+    } catch (error) {
+      console.error("Error fetching wishlists:", error);
+      res.status(500).json({ message: "Failed to fetch wishlists" });
+    }
+  });
+
+  app.post("/api/wishlists", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { title, type } = req.body;
       
+      const wishlist = await storage.createWishlist({
+        userId,
+        title: title || "My Wishlist",
+        type: type || "general",
+      });
+      
+      res.status(201).json(wishlist);
+    } catch (error) {
+      console.error("Error creating wishlist:", error);
+      res.status(500).json({ message: "Failed to create wishlist" });
+    }
+  });
+
+  app.get("/api/wishlists/:id", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const wishlistId = parseInt(req.params.id);
+      
+      const wishlist = await storage.getWishlistById(wishlistId);
       if (!wishlist) {
-        wishlist = await storage.createWishlist({
-          userId,
-          title: "My Wishlist",
-        });
+        return res.status(404).json({ message: "Wishlist not found" });
+      }
+      
+      if (wishlist.userId !== userId) {
+        return res.status(403).json({ message: "Not authorized to access this wishlist" });
       }
 
       const wishlistItems = await storage.getItemsByWishlistId(wishlist.id);
@@ -114,16 +145,63 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/items", isAuthenticated, async (req: any, res: Response) => {
+  app.patch("/api/wishlists/:id", isAuthenticated, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
-      let wishlist = await storage.getWishlistByUserId(userId);
+      const wishlistId = parseInt(req.params.id);
       
+      const wishlist = await storage.getWishlistById(wishlistId);
       if (!wishlist) {
-        wishlist = await storage.createWishlist({
-          userId,
-          title: "My Wishlist",
-        });
+        return res.status(404).json({ message: "Wishlist not found" });
+      }
+      
+      if (wishlist.userId !== userId) {
+        return res.status(403).json({ message: "Not authorized to edit this wishlist" });
+      }
+
+      const { title, type } = req.body;
+      const updated = await storage.updateWishlist(wishlistId, { title, type });
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating wishlist:", error);
+      res.status(500).json({ message: "Failed to update wishlist" });
+    }
+  });
+
+  app.delete("/api/wishlists/:id", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const wishlistId = parseInt(req.params.id);
+      
+      const wishlist = await storage.getWishlistById(wishlistId);
+      if (!wishlist) {
+        return res.status(404).json({ message: "Wishlist not found" });
+      }
+      
+      if (wishlist.userId !== userId) {
+        return res.status(403).json({ message: "Not authorized to delete this wishlist" });
+      }
+
+      await storage.deleteWishlist(wishlistId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting wishlist:", error);
+      res.status(500).json({ message: "Failed to delete wishlist" });
+    }
+  });
+
+  app.post("/api/wishlists/:wishlistId/items", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const wishlistId = parseInt(req.params.wishlistId);
+      
+      const wishlist = await storage.getWishlistById(wishlistId);
+      if (!wishlist) {
+        return res.status(404).json({ message: "Wishlist not found" });
+      }
+      
+      if (wishlist.userId !== userId) {
+        return res.status(403).json({ message: "Not authorized to add items to this wishlist" });
       }
 
       const validatedData = insertItemSchema.parse({
@@ -162,8 +240,8 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Item not found" });
       }
 
-      const wishlist = await storage.getWishlistByUserId(userId);
-      if (!wishlist || existingItem.wishlistId !== wishlist.id) {
+      const wishlist = await storage.getWishlistById(existingItem.wishlistId);
+      if (!wishlist || wishlist.userId !== userId) {
         return res.status(403).json({ message: "Not authorized to edit this item" });
       }
 
@@ -197,8 +275,8 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Item not found" });
       }
 
-      const wishlist = await storage.getWishlistByUserId(userId);
-      if (!wishlist || existingItem.wishlistId !== wishlist.id) {
+      const wishlist = await storage.getWishlistById(existingItem.wishlistId);
+      if (!wishlist || wishlist.userId !== userId) {
         return res.status(403).json({ message: "Not authorized to delete this item" });
       }
 
