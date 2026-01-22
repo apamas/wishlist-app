@@ -5,6 +5,17 @@ import { Badge } from "@/components/ui/badge";
 import { CategoryBadge } from "@/components/category-badge";
 import { SustainabilityBadge } from "@/components/sustainability-badge";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -105,15 +116,37 @@ export function ItemCard({
                 <Pencil className="h-4 w-4" />
                 <span className="sr-only">Edit</span>
               </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={onDelete}
-                data-testid={`button-delete-item-${item.id}`}
-              >
-                <Trash2 className="h-4 w-4" />
-                <span className="sr-only">Delete</span>
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive hover:text-destructive"
+                    data-testid={`button-delete-item-${item.id}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span className="sr-only">Delete</span>
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete permanently?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will permanently delete "{item.name}" from your wishlist. This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={onDelete}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      data-testid={`button-confirm-delete-item-${item.id}`}
+                    >
+                      Delete permanently
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           )}
         </div>

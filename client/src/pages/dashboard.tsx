@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ItemCard } from "@/components/item-card";
 import { ItemForm } from "@/components/item-form";
 import { ShareDialog } from "@/components/share-dialog";
+import { ShareAllWishlistsDialog } from "@/components/share-all-wishlists-dialog";
 import { AddFromWishlistsDialog } from "@/components/add-from-wishlists-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -217,9 +218,7 @@ export default function Dashboard() {
   }
 
   function handleDelete(item: Item) {
-    if (confirm(`Are you sure you want to remove "${item.name}"?`)) {
-      deleteItemMutation.mutate(item.id);
-    }
+    deleteItemMutation.mutate(item.id);
   }
 
   function handleCloseForm() {
@@ -418,13 +417,17 @@ export default function Dashboard() {
               {user?.firstName ? `Welcome back, ${user.firstName}!` : "Create and manage your wishlists"}
             </p>
           </div>
-          <Dialog open={isCreateWishlistOpen} onOpenChange={setIsCreateWishlistOpen}>
-            <DialogTrigger asChild>
-              <Button className="gap-2" data-testid="button-create-wishlist">
-                <Plus className="h-4 w-4" />
-                Create Wishlist
-              </Button>
-            </DialogTrigger>
+          <div className="flex gap-2 flex-wrap">
+            {wishlists && wishlists.length > 0 && (
+              <ShareAllWishlistsDialog wishlists={wishlists} />
+            )}
+            <Dialog open={isCreateWishlistOpen} onOpenChange={setIsCreateWishlistOpen}>
+              <DialogTrigger asChild>
+                <Button className="gap-2" data-testid="button-create-wishlist">
+                  <Plus className="h-4 w-4" />
+                  Create Wishlist
+                </Button>
+              </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Create New Wishlist</DialogTitle>
@@ -475,7 +478,8 @@ export default function Dashboard() {
                 </Button>
               </div>
             </DialogContent>
-          </Dialog>
+            </Dialog>
+          </div>
         </div>
 
         {wishlistsLoading && (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Check, Share2 } from "lucide-react";
+import { Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,12 +11,21 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { ShareIcon } from "@/components/icons/share-icon";
 
 interface ShareDialogProps {
   shareToken: string;
+  buttonText?: string;
+  dialogTitle?: string;
+  dialogDescription?: string;
 }
 
-export function ShareDialog({ shareToken }: ShareDialogProps) {
+export function ShareDialog({ 
+  shareToken, 
+  buttonText = "Share Wishlist",
+  dialogTitle = "Share your wishlist",
+  dialogDescription = "Anyone with this link can view your wishlist and mark items as purchased."
+}: ShareDialogProps) {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
   
@@ -44,15 +53,15 @@ export function ShareDialog({ shareToken }: ShareDialogProps) {
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline" className="gap-2" data-testid="button-share-wishlist">
-          <Share2 className="h-4 w-4" />
-          Share Wishlist
+          <ShareIcon className="h-4 w-4" />
+          {buttonText}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Share your wishlist</DialogTitle>
+          <DialogTitle>{dialogTitle}</DialogTitle>
           <DialogDescription>
-            Anyone with this link can view your wishlist and mark items as purchased.
+            {dialogDescription}
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center space-x-2">
