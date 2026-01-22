@@ -20,6 +20,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -235,9 +246,7 @@ export default function Dashboard() {
   }
 
   function handleDeleteWishlist(id: number) {
-    if (confirm("Are you sure you want to delete this wishlist and all its items?")) {
-      deleteWishlistMutation.mutate(id);
-    }
+    deleteWishlistMutation.mutate(id);
   }
 
   if (authLoading) {
@@ -520,22 +529,41 @@ export default function Dashboard() {
               return (
                 <Card 
                   key={wishlist.id} 
-                  className="hover-elevate cursor-pointer relative group"
+                  className="hover-elevate cursor-pointer relative"
                   onClick={() => setSelectedWishlistId(wishlist.id)}
                   data-testid={`card-wishlist-${wishlist.id}`}
                 >
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteWishlist(wishlist.id);
-                    }}
-                    data-testid={`button-delete-wishlist-${wishlist.id}`}
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute top-2 right-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950"
+                        onClick={(e) => e.stopPropagation()}
+                        data-testid={`button-delete-wishlist-${wishlist.id}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete permanently?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This will permanently delete "{wishlist.title}" and all its items. This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => handleDeleteWishlist(wishlist.id)}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          data-testid={`button-confirm-delete-wishlist-${wishlist.id}`}
+                        >
+                          Delete permanently
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                   <CardHeader>
                     <div className="flex items-center gap-3">
                       <div className="rounded-full bg-primary/10 p-2">
