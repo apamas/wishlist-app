@@ -538,7 +538,7 @@ export default function Dashboard() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="absolute top-2 right-6 text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950"
+                        className="absolute top-2 right-1 text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950"
                         onClick={(e) => e.stopPropagation()}
                         data-testid={`button-delete-wishlist-${wishlist.id}`}
                       >
