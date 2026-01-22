@@ -121,7 +121,7 @@ export function ItemCard({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="text-destructive hover:text-destructive"
+                    className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950"
                     data-testid={`button-delete-item-${item.id}`}
                   >
                     <Trash2 className="h-4 w-4" />
