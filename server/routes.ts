@@ -650,5 +650,65 @@ export async function registerRoutes(
     }
   });
 
+  // People management routes (gift recipients)
+  app.get("/api/people", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const peopleList = await storage.getPeopleByUserId(userId);
+      res.json(peopleList);
+    } catch (error) {
+      console.error("Error fetching people:", error);
+      res.status(500).json({ message: "Failed to fetch people" });
+    }
+  });
+
+  app.post("/api/people", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { name, birthday, relationship, notes } = req.body;
+      
+      if (!name || !name.trim()) {
+        return res.status(400).json({ message: "Name is required" });
+      }
+
+      const person = await storage.createPerson({
+        userId,
+        name: name.trim(),
+        birthday: birthday || null,
+        relationship: relationship || null,
+        notes: notes || null,
+      });
+      
+      res.status(201).json(person);
+    } catch (error) {
+      console.error("Error creating person:", error);
+      res.status(500).json({ message: "Failed to add person" });
+    }
+  });
+
+  // Onboarding completion route
+  app.post("/api/users/onboarding/complete", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { holidays } = req.body;
+      
+      const holidaysJson = holidays ? JSON.stringify(holidays) : null;
+      
+      const user = await storage.updateUserOnboarding(userId, {
+        holidaysJson: holidaysJson || undefined,
+        onboardingCompleted: true,
+      });
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json(user);
+    } catch (error) {
+      console.error("Error completing onboarding:", error);
+      res.status(500).json({ message: "Failed to complete onboarding" });
+    }
+  });
+
   return httpServer;
 }

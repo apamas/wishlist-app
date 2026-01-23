@@ -27,7 +27,7 @@ function HomePage() {
     );
   }
 
-  if (user && !user.profileCompleted) {
+  if (user && !user.onboardingCompleted) {
     return <Onboarding />;
   }
 
