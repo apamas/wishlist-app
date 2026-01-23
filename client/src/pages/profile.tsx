@@ -122,12 +122,12 @@ export default function Profile() {
   const currentImageUrl = previewUrl || user.profileImageUrl || null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20 sm:pb-0">
       <Header />
       <main className="container max-w-lg py-8 px-4">
         <Link href="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6">
           <ArrowLeft className="h-4 w-4" />
-          Back to Dashboard
+          Back
         </Link>
 
         <Card>

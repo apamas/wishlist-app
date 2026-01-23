@@ -157,7 +157,7 @@ export default function Friends() {
   const filteredSearchResults = searchResults.filter(u => !friendIds.includes(u.id));
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20 sm:pb-0">
       <Header />
       <main className="container max-w-4xl py-8 px-4 md:px-8">
         <div className="flex items-center gap-3 mb-8">

@@ -14,6 +14,7 @@ import FriendWishlist from "@/pages/friend-wishlist";
 import Onboarding from "@/pages/onboarding";
 import Profile from "@/pages/profile";
 import Planner from "@/pages/planner";
+import { BottomNav } from "@/components/bottom-nav";
 
 function HomePage() {
   const { user, isLoading } = useAuth();
@@ -56,6 +57,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <BottomNav />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
