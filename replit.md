@@ -50,12 +50,28 @@ Authentication is handled through passport.js with OIDC strategy, providing secu
 - **Migrations**: Managed via drizzle-kit with output to /migrations directory
 
 Core tables:
-- users: User accounts from Replit Auth
+- users: User accounts from Replit Auth (includes onboardingCompleted, holidaysJson for preferences)
 - sessions: Session storage for authentication
 - wishlists: User wishlists with unique share tokens
 - items: Wishlist items with sustainability metadata
 - purchases: Gift purchase tracking for coordination
 - friendships: Friend relationships with request status (pending, accepted, rejected)
+- people: Gift recipients tracked by users (name, birthday, relationship) - distinct from app friendships
+
+### Onboarding Flow
+New users see a 6-screen onboarding flow:
+1. Welcome - Introduction to the app
+2. How It Works - Overview of features
+3. Sustainability - Explanation of eco-friendly gift insights
+4. Holidays - Select holidays to receive gift reminders for
+5. Add Person - Add friends/family to track birthdays
+6. Completion - Summary and start using the app
+
+Onboarding data is stored in:
+- users.onboardingCompleted (boolean)
+- users.onboardingCompletedAt (timestamp)
+- users.holidaysJson (JSON array of holiday IDs)
+- people table (gift recipients with birthdays)
 
 ### AI Integration
 - **Provider**: OpenAI API (via Replit AI Integrations)
