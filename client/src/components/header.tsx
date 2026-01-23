@@ -1,4 +1,4 @@
-import { Gift, LogOut, Settings, User, Users } from "lucide-react";
+import { Calendar, Gift, Heart, LogOut, Settings, User, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/hooks/use-auth";
@@ -10,28 +10,77 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useLocation } from "wouter";
 
 export function Header() {
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading } = useAuth();
+  const [location] = useLocation();
+
+  const isActive = (path: string) => {
+    if (path === "/" || path === "/planner") {
+      return location === "/" || location === "/planner";
+    }
+    return location === path || location.startsWith(path + "/");
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between gap-4 px-4 md:px-8">
         <a href="/" className="flex items-center gap-2" data-testid="link-home">
           <Gift className="h-6 w-6 text-primary" />
-          <span className="text-xl font-semibold">Wishlist</span>
+          <span className="text-xl font-semibold hidden sm:inline">Wishlist</span>
         </a>
 
-        <div className="flex items-center gap-2">
-          {!isLoading && user && (
-            <Button variant="ghost" asChild data-testid="link-friends">
+        {!isLoading && user && (
+          <nav className="flex items-center gap-1">
+            <Button 
+              variant={isActive("/planner") ? "secondary" : "ghost"} 
+              asChild 
+              data-testid="link-planner"
+              size="sm"
+            >
+              <a href="/" className="gap-2">
+                <Calendar className="h-4 w-4" />
+                <span className="hidden sm:inline">Planner</span>
+              </a>
+            </Button>
+            <Button 
+              variant={isActive("/friends") ? "secondary" : "ghost"} 
+              asChild 
+              data-testid="link-friends"
+              size="sm"
+            >
               <a href="/friends" className="gap-2">
                 <Users className="h-4 w-4" />
                 <span className="hidden sm:inline">Friends</span>
               </a>
             </Button>
-          )}
-          
+            <Button 
+              variant={isActive("/wishlist") ? "secondary" : "ghost"} 
+              asChild 
+              data-testid="link-wishlist"
+              size="sm"
+            >
+              <a href="/wishlist" className="gap-2">
+                <Heart className="h-4 w-4" />
+                <span className="hidden sm:inline">My Personal Wishlist</span>
+              </a>
+            </Button>
+            <Button 
+              variant={isActive("/profile") ? "secondary" : "ghost"} 
+              asChild 
+              data-testid="link-profile-nav"
+              size="sm"
+            >
+              <a href="/profile" className="gap-2">
+                <Settings className="h-4 w-4" />
+                <span className="hidden sm:inline">Settings</span>
+              </a>
+            </Button>
+          </nav>
+        )}
+
+        <div className="flex items-center gap-2">
           <ThemeToggle />
           
           {!isLoading && user && (

@@ -13,6 +13,7 @@ import Friends from "@/pages/friends";
 import FriendWishlist from "@/pages/friend-wishlist";
 import Onboarding from "@/pages/onboarding";
 import Profile from "@/pages/profile";
+import Planner from "@/pages/planner";
 
 function HomePage() {
   const { user, isLoading } = useAuth();
@@ -29,13 +30,15 @@ function HomePage() {
     return <Onboarding />;
   }
 
-  return user ? <Dashboard /> : <Landing />;
+  return user ? <Planner /> : <Landing />;
 }
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
+      <Route path="/planner" component={Planner} />
+      <Route path="/wishlist" component={Dashboard} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/profile" component={Profile} />
       <Route path="/friends" component={Friends} />

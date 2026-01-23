@@ -1,0 +1,87 @@
+# Replit Agent Task: Update Navigation Structure
+
+## 🎯 Goal
+Update the main navigation to reflect the new app structure. This is a foundational change that sets up the information architecture for future features.
+
+---
+
+## 📋 Task: Update Main Navigation
+
+### Current Navigation (to replace):
+- Dashboard/Home
+- Wishlist
+- Friends
+- Profile
+
+### New Navigation (implement this):
+1. **Planner** (default landing page)
+2. **Friends**
+3. **My Personal Wishlist** (keep this exact wording for now)
+4. **Profile / Settings**
+
+---
+
+## ✅ Specific Requirements
+
+### 1. Navigation Component
+- [ ] Update the main navigation menu to show these 4 items in this order
+- [ ] Make "Planner" the first/leftmost item
+- [ ] Keep existing styling and design
+- [ ] Ensure navigation is responsive (mobile + desktop)
+
+### 2. Routing
+- [ ] Set **Planner** as the default landing page (root route `/`)
+- [ ] Keep existing routes for Friends and Profile
+- [ ] Ensure "My Personal Wishlist" route still works
+
+### 3. Planner Page (Basic)
+- [ ] Create a basic Planner page/component
+- [ ] For now, just show a simple placeholder:
+  - Header: "Planner"
+  - Subtext: "Your upcoming gift moments will appear here"
+  - Empty state with a friendly message
+- [ ] Don't build full functionality yet — just the page shell
+
+### 4. Update Redirects
+- [ ] After login, redirect to `/planner` (not wishlist)
+- [ ] Update any "home" or "dashboard" links to go to `/planner`
+
+---
+
+## 🚫 Do NOT Change (Yet)
+- ❌ Don't rename "wishlist" to "ideas" anywhere else in the app
+- ❌ Don't modify database tables
+- ❌ Don't change existing Friends or Profile pages
+- ❌ Don't build full Planner functionality
+- ❌ Don't add onboarding
+
+---
+
+## 📦 Files That Will Likely Need Updates
+- Navigation/Header component (wherever the main nav lives)
+- App routing configuration
+- New Planner page component (create this)
+- Any redirect logic after authentication
+
+---
+
+## ✅ Definition of Done
+
+This task is complete when:
+- [ ] I can see the new 4-item navigation menu
+- [ ] Clicking "Planner" takes me to a new page
+- [ ] Planner is the default page when I load the app
+- [ ] All other existing pages (Friends, Wishlist, Profile) still work
+- [ ] No errors in console
+- [ ] Navigation works on mobile and desktop
+
+---
+
+## 🎯 Keep It Simple
+
+This is just the navigation structure. We'll build out the Planner functionality in a future task. For now, we just need:
+- ✅ New nav items visible
+- ✅ New empty Planner page
+- ✅ Existing pages still accessible
+
+That's it!
