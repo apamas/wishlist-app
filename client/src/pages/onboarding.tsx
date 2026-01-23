@@ -50,12 +50,6 @@ export default function Onboarding() {
   const [peopleToAdd, setPeopleToAdd] = useState<PersonToAdd[]>([]);
   const [currentPerson, setCurrentPerson] = useState<PersonToAdd>({ name: "", birthday: "", relationship: "" });
 
-  const addPersonMutation = useMutation({
-    mutationFn: async (person: PersonToAdd) => {
-      return apiRequest("POST", "/api/people", person);
-    },
-  });
-
   const completeOnboardingMutation = useMutation({
     mutationFn: async () => {
       for (const person of peopleToAdd) {
