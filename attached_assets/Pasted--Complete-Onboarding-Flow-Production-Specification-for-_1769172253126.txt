@@ -1,0 +1,596 @@
+# Complete Onboarding Flow - Production Specification for Replit Agent
+
+## 🎯 Mission
+Build a calm, 5-screen onboarding flow (under 30 seconds) that collects essential data while explaining the app's value. Everything is optional and skippable.
+
+---
+
+## 🚨 CRITICAL UX RULES (DO NOT BREAK)
+
+### Non-Negotiable Principles:
+- ✅ **Birthdays are optional** - never required
+- ✅ **Holidays are preferences, not commitments** - they can change their mind
+- ✅ **Nothing is shared automatically** - users control all sharing
+- ✅ **All steps are skippable** - except the welcome screen
+- ✅ **Users can add more later** - this is just a starting point
+- ✅ **Keep it calm** - no pressure, no overwhelm
+
+### Why This Matters:
+This keeps the app feeling supportive, not demanding. We're helping, not nagging.
+
+---
+
+## 📱 Complete 5-Screen Flow
+
+### Screen 1: Welcome & Positioning
+**Goal:** Set expectations and positioning in 10 seconds
+
+**Layout:**
+```
+┌─────────────────────────────────┐
+│                                 │
+│         [App Logo/Icon]         │
+│                                 │
+│    Remember people.             │
+│    Gift thoughtfully.           │
+│                                 │
+│  This app helps you remember    │
+│  important moments and gift     │
+│  thoughtfully — without         │
+│  duplicates, pressure, or       │
+│  waste.                         │
+│                                 │
+│                                 │
+│      [  Get Started  ]          │
+│                                 │
+└─────────────────────────────────┘
+```
+
+**Copy:**
+- **Headline:** "Remember people. Gift thoughtfully."
+- **Body:** "This app helps you remember important moments and gift thoughtfully — without duplicates, pressure, or waste."
+- **CTA Button:** "Get Started"
+- **No Skip Option:** (This is the entry point)
+
+---
+
+### Screen 2: How It Works (3 Cards)
+**Goal:** Show what makes this app different in 10 seconds
+
+**Layout:**
+```
+┌─────────────────────────────────┐
+│  How it works                   │
+│                                 │
+│  ┌───────────────────────────┐  │
+│  │   📅                      │  │
+│  │   Track birthdays &       │  │
+│  │   occasions               │  │
+│  │   Never forget the people │  │
+│  │   you care about          │  │
+│  └───────────────────────────┘  │
+│                                 │
+│  ┌───────────────────────────┐  │
+│  │   💡                      │  │
+│  │   Save & share gift ideas │  │
+│  │   Help friends know what  │  │
+│  │   you'd love (or keep it  │  │
+│  │   private)                │  │
+│  └───────────────────────────┘  │
+│                                 │
+│  ┌───────────────────────────┐  │
+│  │   🎯                      │  │
+│  │   Plan ahead              │  │
+│  │   See what's coming so    │  │
+│  │   you're never caught off │  │
+│  │   guard                   │  │
+│  └───────────────────────────┘  │
+│                                 │
+│      [  Continue  ]             │
+│                                 │
+│      Skip                       │
+└─────────────────────────────────┘
+```
+
+**Copy:**
+
+**Card 1:**
+- Icon: 📅 (calendar/birthday)
+- Title: "Track birthdays & occasions"
+- Body: "Never forget the people you care about"
+
+**Card 2:**
+- Icon: 💡 (lightbulb/gift)
+- Title: "Save & share gift ideas"
+- Body: "Help friends know what you'd love (or keep it private)"
+
+**Card 3:**
+- Icon: 🎯 (target/checkmark)
+- Title: "Plan ahead"
+- Body: "See what's coming so you're never caught off guard"
+
+**CTA Button:** "Continue"
+**Skip Option:** "Skip" (bottom link)
+
+---
+
+### Screen 3: Sustainability Framing (Soft)
+**Goal:** Introduce sustainability without preaching (5 seconds)
+
+**Layout:**
+```
+┌─────────────────────────────────┐
+│                                 │
+│     [Simple leaf or earth       │
+│      icon - subtle]             │
+│                                 │
+│  Gift thoughtfully              │
+│                                 │
+│  We'll help you consider        │
+│  thoughtful options — new,      │
+│  second-hand, or experiences    │
+│  — without judgment.            │
+│                                 │
+│  Because the best gifts are     │
+│  the ones that matter to the    │
+│  person receiving them.         │
+│                                 │
+│                                 │
+│      [  Got it  ]               │
+│                                 │
+│      Skip                       │
+└─────────────────────────────────┘
+```
+
+**Copy:**
+- **Headline:** "Gift thoughtfully"
+- **Body:** "We'll help you consider thoughtful options — new, second-hand, or experiences — without judgment."
+- **Subtext:** "Because the best gifts are the ones that matter to the person receiving them."
+- **CTA Button:** "Got it"
+- **Skip Option:** "Skip" (bottom link)
+
+**Tone Notes:**
+- ✅ Soft, not preachy
+- ✅ "We'll help you consider" (not "you must")
+- ✅ "Without judgment" (explicit permission)
+- ✅ Focus on thoughtfulness, not saving the planet
+
+---
+
+### Screen 4: Which Holidays Do You Celebrate?
+**Goal:** Capture holidays for future reminders (10 seconds)
+
+**Layout:**
+```
+┌─────────────────────────────────┐
+│  Which holidays do you          │
+│  celebrate?                     │
+│                                 │
+│  We'll remind you when they're  │
+│  coming up so you can plan      │
+│  ahead.                         │
+│                                 │
+│  ☐ Christmas                    │
+│  ☐ Hanukkah                     │
+│  ☐ Kwanzaa                      │
+│  ☐ Diwali                       │
+│  ☐ Eid al-Fitr                  │
+│  ☐ Eid al-Adha                  │
+│  ☐ Lunar New Year               │
+│  ☐ Thanksgiving (US)            │
+│  ☐ Mother's Day                 │
+│  ☐ Father's Day                 │
+│  ☐ Valentine's Day              │
+│                                 │
+│  Other: [________________]      │
+│                                 │
+│      [  Continue  ]             │
+│                                 │
+│      Skip for now               │
+└─────────────────────────────────┘
+```
+
+**Copy:**
+- **Headline:** "Which holidays do you celebrate?"
+- **Body:** "We'll remind you when they're coming up so you can plan ahead."
+- **Helper Text (if none selected):** No error, just continue
+- **CTA Button:** "Continue"
+- **Skip Option:** "Skip for now" (bottom link)
+
+**Holiday List (Checkboxes - Multiple Selection):**
+- Christmas
+- Hanukkah
+- Kwanzaa
+- Diwali
+- Eid al-Fitr
+- Eid al-Adha
+- Lunar New Year
+- Thanksgiving (US)
+- Mother's Day
+- Father's Day
+- Valentine's Day
+- Other: [text input]
+
+**Form Behavior:**
+- Multiple selections allowed
+- "Other" text field only appears if checkbox is checked
+- No validation - 0 selections is fine
+- Selections stored as JSON array in user profile
+
+---
+
+### Screen 5: Add Your First Person
+**Goal:** Collect first meaningful data (10 seconds)
+
+**Layout:**
+```
+┌─────────────────────────────────┐
+│  Who should we help you         │
+│  remember?                      │
+│                                 │
+│  Add someone you care about —   │
+│  a friend, family member, or    │
+│  partner.                       │
+│                                 │
+│  Name *                         │
+│  ┌───────────────────────────┐  │
+│  │ e.g., Mom, Alex, Sarah    │  │
+│  └───────────────────────────┘  │
+│                                 │
+│  Birthday (optional)            │
+│  ┌───────────────────────────┐  │
+│  │ 📅 Select date...         │  │
+│  └───────────────────────────┘  │
+│  We'll remind you when it's     │
+│  coming up                      │
+│                                 │
+│  Relationship (optional)        │
+│  ┌───────────────────────────┐  │
+│  │ ▼ Select...               │  │
+│  └───────────────────────────┘  │
+│                                 │
+│      [  Add Person  ]           │
+│                                 │
+│      I'll do this later         │
+└─────────────────────────────────┘
+```
+
+**Copy:**
+- **Headline:** "Who should we help you remember?"
+- **Body:** "Add someone you care about — a friend, family member, or partner."
+
+**Form Fields:**
+
+1. **Name** (required)
+   - Placeholder: "e.g., Mom, Alex, Sarah"
+   - Validation: Cannot be empty
+
+2. **Birthday** (optional)
+   - Date picker (month/day required, year optional)
+   - Helper text below: "We'll remind you when it's coming up"
+   - Accept formats: "MM-DD" or "YYYY-MM-DD"
+
+3. **Relationship** (optional dropdown)
+   - Friend
+   - Family
+   - Partner
+   - Colleague
+   - Other
+
+**CTA Button:** "Add Person"
+**Skip Option:** "I'll do this later" (bottom link)
+
+**Success State (after adding):**
+Show small success message for 2 seconds:
+> "✓ Nice! You can add more people anytime from the Friends page."
+
+Then auto-advance to Screen 6.
+
+---
+
+### Screen 6: You're All Set!
+**Goal:** Celebrate and direct to main app
+
+**Layout:**
+```
+┌─────────────────────────────────┐
+│                                 │
+│         [Success icon]          │
+│                                 │
+│    You're all set!              │
+│                                 │
+│  Your Planner will show         │
+│  upcoming birthdays and         │
+│  holidays. Add more people or   │
+│  gift ideas anytime.            │
+│                                 │
+│  • 1 person added               │
+│  • 3 holidays tracked           │
+│                                 │
+│                                 │
+│      [  Go to Planner  ]        │
+│                                 │
+└─────────────────────────────────┘
+```
+
+**Copy:**
+- **Headline:** "You're all set!"
+- **Body:** "Your Planner will show upcoming birthdays and holidays. Add more people or gift ideas anytime."
+
+**Dynamic Stats (show what they added):**
+- "• X person/people added" (if they added anyone)
+- "• X holidays tracked" (if they selected any)
+- If they skipped everything: "No worries! You can add people and holidays anytime from your Planner."
+
+**CTA Button:** "Go to Planner"
+
+**After clicking:**
+- Mark onboarding as complete in database
+- Redirect to `/planner`
+
+---
+
+## 🗃️ Database Schema Changes
+
+### Update Users Table:
+```sql
+-- Add these columns to existing users table
+ALTER TABLE users ADD COLUMN onboarding_completed BOOLEAN DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN onboarding_completed_at TEXT; -- timestamp
+ALTER TABLE users ADD COLUMN holidays_json TEXT; -- JSON array of holiday names
+```
+
+**Example holidays_json:**
+```json
+["christmas", "thanksgiving", "mothers_day", "valentines_day"]
+```
+
+### Create or Update Friends Table:
+```sql
+CREATE TABLE IF NOT EXISTS friends (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  birthday TEXT, -- Format: "YYYY-MM-DD" or "MM-DD" if year unknown
+  relationship TEXT, -- 'friend', 'family', 'partner', 'colleague', 'other'
+  notes TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Index for fast lookups
+CREATE INDEX idx_friends_user_id ON friends(user_id);
+CREATE INDEX idx_friends_birthday ON friends(birthday);
+```
+
+---
+
+## 🎨 Design & UX Specifications
+
+### General Styling:
+- **Mobile-first:** Optimize for phone screens (320px+)
+- **White space:** Generous padding and margins
+- **Typography:** Clear hierarchy (large headlines, readable body text)
+- **Colors:** Calm neutrals with one gentle accent color
+- **Progress indicator:** Show "Step X of 6" at top (optional dots)
+
+### Interactions:
+- **Smooth transitions** between screens (fade or slide)
+- **No jarring animations** - keep it calm
+- **Button feedback** - subtle hover/active states
+- **Skip links** - subtle, bottom-aligned, low contrast
+
+### Accessibility:
+- **Keyboard navigation** - Tab through all interactive elements
+- **Screen reader friendly** - proper labels and ARIA attributes
+- **Touch targets** - Minimum 44x44px for mobile
+- **Contrast** - WCAG AA compliant
+
+---
+
+## 💾 Data Flow & Storage
+
+### On Screen 4 (Holidays):
+```javascript
+// User selects holidays
+const selectedHolidays = ['christmas', 'thanksgiving', 'mothers_day'];
+
+// Store in user profile
+await updateUser(userId, {
+  holidays_json: JSON.stringify(selectedHolidays)
+});
+```
+
+### On Screen 5 (Add Person):
+```javascript
+// User adds a person
+const person = {
+  user_id: currentUserId,
+  name: 'Mom',
+  birthday: '03-15', // or '1990-03-15' if year provided
+  relationship: 'family'
+};
+
+// Insert into friends table
+await db.insert('friends', person);
+```
+
+### On Screen 6 (Completion):
+```javascript
+// Mark onboarding complete
+await updateUser(userId, {
+  onboarding_completed: true,
+  onboarding_completed_at: new Date().toISOString()
+});
+
+// Redirect to Planner
+router.push('/planner');
+```
+
+---
+
+## 🔄 Skip Logic & State Management
+
+### Skip Behavior:
+- **Screen 1:** No skip (entry point)
+- **Screen 2:** Skip → go to Screen 3
+- **Screen 3:** Skip → go to Screen 4
+- **Screen 4:** Skip → go to Screen 5
+- **Screen 5:** Skip → go to Screen 6 (with no data message)
+- **Screen 6:** No skip (final screen)
+
+### State Persistence:
+- Store progress in local state or session storage
+- If user closes browser mid-onboarding, remember where they were
+- After completing onboarding, set flag in database
+
+### Back Button:
+- Allow going back to previous screen (optional but nice)
+- Don't lose entered data when going back
+
+---
+
+## 🎯 Validation Rules
+
+### Screen 5 - Add Person Form:
+- **Name:** Required, 1-50 characters
+- **Birthday:** Optional, valid date format (MM-DD or YYYY-MM-DD)
+- **Relationship:** Optional, must be from dropdown list
+
+### Error Messages (if needed):
+- Name empty: "Please enter a name"
+- Birthday invalid: "Please enter a valid date"
+- Keep errors friendly and brief
+
+### No Errors For:
+- Skipping any step
+- Not selecting holidays
+- Not filling optional fields
+
+---
+
+## ✅ Definition of Done
+
+This feature is complete when:
+
+### Functionality:
+- [ ] All 6 screens are built and navigable
+- [ ] Skip buttons work on screens 2-5
+- [ ] Holiday checkboxes allow multiple selections
+- [ ] "Other" holiday text field appears when checked
+- [ ] Add person form validates name field
+- [ ] Birthday field accepts MM-DD or YYYY-MM-DD
+- [ ] Relationship dropdown works
+- [ ] Data saves to database correctly
+- [ ] Screen 6 shows dynamic stats based on what user added
+- [ ] "Go to Planner" redirects to `/planner`
+- [ ] Onboarding only shows once per user
+- [ ] Returning users bypass onboarding
+
+### UX & Design:
+- [ ] Transitions are smooth and calm
+- [ ] Mobile responsive (works on 320px+ screens)
+- [ ] Desktop looks good (centered, max-width)
+- [ ] Typography is clear and readable
+- [ ] Colors match design system
+- [ ] No console errors
+- [ ] Accessible (keyboard navigation works)
+
+### Data & Backend:
+- [ ] holidays_json field added to users table
+- [ ] onboarding_completed flag works
+- [ ] Friends table exists with correct schema
+- [ ] Data persists correctly between sessions
+
+---
+
+## 🚫 Out of Scope (Don't Build Yet)
+
+### Not Needed Now:
+- ❌ Email notifications about birthdays/holidays
+- ❌ Push notifications
+- ❌ Ability to edit holidays after onboarding (can add later in Profile)
+- ❌ Custom holiday date input (just use preset list + "Other" text)
+- ❌ Multiple people in one onboarding (just one person, they can add more later)
+- ❌ Social features (sharing, inviting friends)
+- ❌ Complex birthday reminders logic (just store the data for now)
+
+---
+
+## 📦 Implementation Checklist for Replit Agent
+
+### Step 1: Database Setup
+- [ ] Add columns to users table (holidays_json, onboarding_completed, onboarding_completed_at)
+- [ ] Create or update friends table with correct schema
+- [ ] Test database migrations
+
+### Step 2: Build Screen Components
+- [ ] Create OnboardingScreen1.tsx (Welcome)
+- [ ] Create OnboardingScreen2.tsx (How It Works)
+- [ ] Create OnboardingScreen3.tsx (Sustainability)
+- [ ] Create OnboardingScreen4.tsx (Holidays)
+- [ ] Create OnboardingScreen5.tsx (Add Person)
+- [ ] Create OnboardingScreen6.tsx (All Set)
+
+### Step 3: Routing & Logic
+- [ ] Create onboarding route/page
+- [ ] Add skip logic between screens
+- [ ] Add back navigation (optional)
+- [ ] Add form validation for Screen 5
+- [ ] Add data submission handlers
+
+### Step 4: Data Integration
+- [ ] Connect Screen 4 to save holidays_json
+- [ ] Connect Screen 5 to save friend/person
+- [ ] Mark onboarding complete on Screen 6
+- [ ] Redirect to Planner after completion
+
+### Step 5: UX Polish
+- [ ] Add transitions between screens
+- [ ] Add loading states if needed
+- [ ] Test skip flows
+- [ ] Test validation messages
+- [ ] Mobile responsive check
+- [ ] Desktop layout check
+
+### Step 6: Testing
+- [ ] Test complete flow (all steps)
+- [ ] Test skip all flow
+- [ ] Test partial completion
+- [ ] Test data persistence
+- [ ] Test returning user (should skip onboarding)
+
+---
+
+## 🎉 Success Metrics
+
+After launching, onboarding is successful if:
+- **>80% completion rate** (users finish all 6 screens)
+- **>60% add at least 1 person** with birthday
+- **>50% select at least 1 holiday**
+- **<30 seconds** average completion time
+- **Low drop-off** between screens (users don't abandon)
+
+---
+
+## 💬 Copy Bank (Alternatives if Needed)
+
+### Alternative Headlines:
+- "Remember people. Gift thoughtfully." ✅ (recommended)
+- "Never forget. Always thoughtful."
+- "Gifting, made calm."
+
+### Alternative CTA Buttons:
+- "Get Started" ✅ (recommended)
+- "Let's go"
+- "Show me how"
+
+### Alternative Skip Text:
+- "Skip for now" ✅ (recommended)
+- "I'll do this later"
+- "Skip"
+
+---
+
+This is a complete, production-ready specification. Ready to paste into Replit Agent!

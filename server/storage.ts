@@ -1,11 +1,11 @@
 import { 
-  wishlists, items, purchases, friendships, users,
+  wishlists, items, purchases, friendships, users, people,
   type Wishlist, type InsertWishlist,
   type Item, type InsertItem,
   type Purchase, type InsertPurchase,
   type SustainabilityInsight,
   type Friendship, type InsertFriendship,
-  type User
+  type User, type Person, type InsertPerson
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, inArray, or, ilike, ne } from "drizzle-orm";
@@ -40,6 +40,10 @@ export interface IStorage {
   deleteFriendship(id: number): Promise<void>;
   getPendingFriendRequests(userId: string): Promise<Array<Friendship & { requester: User }>>;
   getAcceptedFriends(userId: string): Promise<Array<User & { friendshipId: number }>>;
+  
+  getPeopleByUserId(userId: string): Promise<Person[]>;
+  createPerson(data: Omit<InsertPerson, "id" | "createdAt" | "updatedAt">): Promise<Person>;
+  updateUserOnboarding(userId: string, data: { holidaysJson?: string; onboardingCompleted?: boolean }): Promise<User | undefined>;
 }
 
 function generateShareToken(): string {
@@ -251,6 +255,9 @@ class DatabaseStorage implements IStorage {
       phone: users.phone,
       profileImageUrl: users.profileImageUrl,
       profileCompleted: users.profileCompleted,
+      onboardingCompleted: users.onboardingCompleted,
+      onboardingCompletedAt: users.onboardingCompletedAt,
+      holidaysJson: users.holidaysJson,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
       friendshipId: friendships.id,
@@ -270,6 +277,9 @@ class DatabaseStorage implements IStorage {
       phone: users.phone,
       profileImageUrl: users.profileImageUrl,
       profileCompleted: users.profileCompleted,
+      onboardingCompleted: users.onboardingCompleted,
+      onboardingCompletedAt: users.onboardingCompletedAt,
+      holidaysJson: users.holidaysJson,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
       friendshipId: friendships.id,
@@ -282,6 +292,35 @@ class DatabaseStorage implements IStorage {
       ));
 
     return [...sentRequests, ...receivedRequests];
+  }
+
+  async getPeopleByUserId(userId: string): Promise<Person[]> {
+    return db.select().from(people).where(eq(people.userId, userId));
+  }
+
+  async createPerson(data: Omit<InsertPerson, "id" | "createdAt" | "updatedAt">): Promise<Person> {
+    const [person] = await db.insert(people).values(data).returning();
+    return person;
+  }
+
+  async updateUserOnboarding(userId: string, data: { holidaysJson?: string; onboardingCompleted?: boolean }): Promise<User | undefined> {
+    const updateData: Record<string, any> = {
+      updatedAt: new Date(),
+    };
+    
+    if (data.holidaysJson !== undefined) {
+      updateData.holidaysJson = data.holidaysJson;
+    }
+    if (data.onboardingCompleted) {
+      updateData.onboardingCompleted = true;
+      updateData.onboardingCompletedAt = new Date();
+    }
+
+    const [user] = await db.update(users)
+      .set(updateData)
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
   }
 }
 
