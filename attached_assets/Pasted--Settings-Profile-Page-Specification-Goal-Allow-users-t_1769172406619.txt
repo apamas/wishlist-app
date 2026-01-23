@@ -1,0 +1,543 @@
+# Settings / Profile Page Specification
+
+## 🎯 Goal
+Allow users to view and edit all preferences they set during onboarding (and more), organized in a clear, calm settings interface.
+
+---
+
+## 📱 Settings Page Structure
+
+### Main Sections:
+1. **Account Information**
+2. **Holiday Preferences**
+3. **Notification Preferences** (placeholder for future)
+4. **Privacy & Sharing**
+5. **About & Support**
+
+---
+
+## 🎨 Page Layout
+
+```
+┌─────────────────────────────────────────────────┐
+│  [← Back]              Settings                 │
+├─────────────────────────────────────────────────┤
+│                                                 │
+│  ACCOUNT                                        │
+│  ┌─────────────────────────────────────────┐   │
+│  │  Name: John Doe                         │   │
+│  │  Email: john@example.com                │   │
+│  │  [Edit Profile]                         │   │
+│  └─────────────────────────────────────────┘   │
+│                                                 │
+│  HOLIDAYS I CELEBRATE                           │
+│  ┌─────────────────────────────────────────┐   │
+│  │  ☑ Christmas                            │   │
+│  │  ☑ Thanksgiving                         │   │
+│  │  ☑ Mother's Day                         │   │
+│  │  ☐ Hanukkah                             │   │
+│  │  ☐ Kwanzaa                              │   │
+│  │  ☐ Diwali                               │   │
+│  │  [View all holidays]                    │   │
+│  │                                         │   │
+│  │  [Save Changes]                         │   │
+│  └─────────────────────────────────────────┘   │
+│                                                 │
+│  NOTIFICATIONS (Coming Soon)                    │
+│  ┌─────────────────────────────────────────┐   │
+│  │  Birthday reminders: Coming soon        │   │
+│  │  Holiday reminders: Coming soon         │   │
+│  └─────────────────────────────────────────┘   │
+│                                                 │
+│  PRIVACY                                        │
+│  ┌─────────────────────────────────────────┐   │
+│  │  Who can see my gift ideas              │   │
+│  │  ○ Everyone                             │   │
+│  │  ● Friends only                         │   │
+│  │  ○ No one (private)                     │   │
+│  │                                         │   │
+│  │  [Save Privacy Settings]                │   │
+│  └─────────────────────────────────────────┘   │
+│                                                 │
+│  ABOUT                                          │
+│  ┌─────────────────────────────────────────┐   │
+│  │  App Version: 1.0.0                     │   │
+│  │  [Terms of Service]                     │   │
+│  │  [Privacy Policy]                       │   │
+│  │  [Help & Support]                       │   │
+│  └─────────────────────────────────────────┘   │
+│                                                 │
+│  DANGER ZONE                                    │
+│  ┌─────────────────────────────────────────┐   │
+│  │  [Delete My Account]                    │   │
+│  └─────────────────────────────────────────┘   │
+│                                                 │
+└─────────────────────────────────────────────────┘
+```
+
+---
+
+## 🎯 Section 1: Account Information
+
+### Display:
+- **Name:** User's display name
+- **Email:** User's email (from auth)
+- **Member since:** Join date
+
+### Actions:
+- **[Edit Profile]** button → Opens modal to edit name
+
+### Edit Profile Modal:
+```
+┌─────────────────────────────────┐
+│  Edit Profile              [×]  │
+├─────────────────────────────────┤
+│                                 │
+│  Display Name                   │
+│  ┌───────────────────────────┐  │
+│  │ John Doe                  │  │
+│  └───────────────────────────┘  │
+│                                 │
+│  Email (cannot be changed)      │
+│  john@example.com               │
+│                                 │
+│                                 │
+│  [Cancel]  [Save Changes]       │
+│                                 │
+└─────────────────────────────────┘
+```
+
+**Fields:**
+- **Display Name:** Editable text input
+- **Email:** Read-only (managed by auth system)
+
+**Validation:**
+- Name cannot be empty
+- Name max 50 characters
+
+---
+
+## 🎄 Section 2: Holiday Preferences (MAIN FEATURE)
+
+### Purpose:
+Allow users to add/remove holidays they celebrate so the Planner can remind them
+
+### Initial View (Collapsed):
+Shows first 3-5 selected holidays with checkboxes, then "[View all holidays]" link
+
+### Expanded View:
+Shows all available holidays with checkboxes
+
+### Holiday List (Same as Onboarding):
+- ☐ Christmas
+- ☐ Hanukkah
+- ☐ Kwanzaa
+- ☐ Diwali
+- ☐ Eid al-Fitr
+- ☐ Eid al-Adha
+- ☐ Lunar New Year
+- ☐ Thanksgiving (US)
+- ☐ Mother's Day
+- ☐ Father's Day
+- ☐ Valentine's Day
+- ☐ Other: [text input field]
+
+### Behavior:
+- **Multiple selection** allowed (checkboxes)
+- **Real-time saving** or **[Save Changes]** button (your choice)
+- **Empty state:** "You haven't selected any holidays yet. Choose the ones you celebrate so we can remind you."
+- **Success message:** "Holiday preferences saved!" (toast notification)
+
+### Copy:
+**Headline:** "Holidays I Celebrate"
+**Helper text:** "We'll show these in your Planner so you can plan ahead for gift-giving."
+
+### Technical:
+```javascript
+// On save
+const selectedHolidays = ['christmas', 'thanksgiving', 'mothers_day'];
+
+await updateUser(userId, {
+  holidays_json: JSON.stringify(selectedHolidays)
+});
+
+// Show success toast
+showToast('Holiday preferences saved!');
+```
+
+---
+
+## 🔔 Section 3: Notification Preferences (Placeholder)
+
+### Purpose:
+Prepare for future notification features without building them yet
+
+### Display:
+```
+┌─────────────────────────────────────┐
+│  NOTIFICATIONS (Coming Soon)        │
+│                                     │
+│  Birthday reminders: Coming soon    │
+│  Holiday reminders: Coming soon     │
+│  Gift idea updates: Coming soon     │
+│                                     │
+│  We're working on notification      │
+│  features. Check back soon!         │
+└─────────────────────────────────────┘
+```
+
+**Why Include This?**
+- Sets user expectations
+- Shows roadmap transparency
+- Easy to activate later
+
+**Don't Build:**
+- ❌ Actual notification logic
+- ❌ Email/SMS settings
+- ❌ Notification toggles (not yet)
+
+---
+
+## 🔒 Section 4: Privacy & Sharing Settings
+
+### Purpose:
+Control who can see your gift ideas (My Personal Wishlist)
+
+### Settings:
+**"Who can see my gift ideas?"**
+
+Radio buttons:
+- ○ **Everyone** - Anyone with the link can view
+- ● **Friends only** - Only people you've added as friends
+- ○ **No one (private)** - Just me
+
+**Default:** Friends only
+
+### Additional Privacy Options (Optional):
+- ☐ Allow friends to mark my ideas as "handled"
+- ☐ Show my birthday to friends
+
+### Technical:
+```javascript
+// Store in user profile
+await updateUser(userId, {
+  wishlist_privacy: 'friends', // 'everyone', 'friends', 'private'
+  allow_handled_marking: true,
+  show_birthday_to_friends: true
+});
+```
+
+---
+
+## ℹ️ Section 5: About & Support
+
+### Links:
+- **App Version:** Display current version (e.g., "1.0.0")
+- **Terms of Service** → Link to terms page
+- **Privacy Policy** → Link to privacy page
+- **Help & Support** → Link to help/FAQ or email
+- **Give Feedback** → Link to feedback form or email
+
+### Optional:
+- **What's New** → Changelog or updates
+- **Follow Us** → Social media links (if applicable)
+
+---
+
+## ⚠️ Section 6: Danger Zone
+
+### Purpose:
+Account deletion (required by many privacy regulations)
+
+### Display:
+```
+┌─────────────────────────────────────┐
+│  DANGER ZONE                        │
+│                                     │
+│  [Delete My Account]                │
+│                                     │
+│  This action cannot be undone.      │
+└─────────────────────────────────────┘
+```
+
+### Delete Account Flow:
+
+**Step 1: Click [Delete My Account]**
+
+**Step 2: Show confirmation modal:**
+```
+┌─────────────────────────────────┐
+│  Delete Account?           [×]  │
+├─────────────────────────────────┤
+│                                 │
+│  Are you sure you want to       │
+│  delete your account?           │
+│                                 │
+│  This will permanently delete:  │
+│  • Your profile                 │
+│  • Your gift ideas              │
+│  • Your friends list            │
+│  • All your data                │
+│                                 │
+│  This action cannot be undone.  │
+│                                 │
+│  Type "DELETE" to confirm:      │
+│  ┌───────────────────────────┐  │
+│  │                           │  │
+│  └───────────────────────────┘  │
+│                                 │
+│  [Cancel]  [Delete Forever]     │
+│                                 │
+└─────────────────────────────────┘
+```
+
+**Step 3: Validation**
+- User must type "DELETE" exactly
+- [Delete Forever] button is red/destructive
+- Only enables after typing "DELETE"
+
+**Step 4: Deletion**
+- Delete all user data from database
+- Log out user
+- Redirect to landing page
+- Show success message: "Your account has been deleted."
+
+---
+
+## 🎨 Design Specifications
+
+### Layout:
+- **Max width:** 800px (centered on desktop)
+- **Mobile:** Full width with padding
+- **Sections:** Clear visual separation (cards or borders)
+- **Spacing:** Generous padding between sections
+
+### Typography:
+- **Section headings:** Bold, uppercase, small text (e.g., "HOLIDAYS I CELEBRATE")
+- **Labels:** Medium weight, readable size
+- **Helper text:** Lighter color, smaller size
+
+### Colors:
+- **Primary actions:** Accent color (Save buttons)
+- **Destructive actions:** Red (Delete Account)
+- **Disabled state:** Grayed out (Coming Soon sections)
+
+### Interactions:
+- **Save buttons:** Show loading state while saving
+- **Success messages:** Toast notifications (top-right corner)
+- **Error messages:** Inline below relevant field
+- **Collapsible sections:** Smooth expand/collapse animation
+
+---
+
+## 💾 Backend Requirements
+
+### API Endpoints Needed:
+
+#### 1. Get User Settings
+```javascript
+GET /api/user/settings
+
+Response:
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "holidays": ["christmas", "thanksgiving", "mothers_day"],
+  "wishlist_privacy": "friends",
+  "allow_handled_marking": true,
+  "show_birthday_to_friends": true,
+  "created_at": "2024-01-15T10:30:00Z"
+}
+```
+
+#### 2. Update User Settings
+```javascript
+PATCH /api/user/settings
+
+Request body:
+{
+  "name": "John Smith",
+  "holidays": ["christmas", "hanukkah", "thanksgiving"],
+  "wishlist_privacy": "private"
+}
+
+Response:
+{
+  "success": true,
+  "message": "Settings updated successfully"
+}
+```
+
+#### 3. Delete Account
+```javascript
+DELETE /api/user/account
+
+Request body:
+{
+  "confirmation": "DELETE"
+}
+
+Response:
+{
+  "success": true,
+  "message": "Account deleted successfully"
+}
+```
+
+---
+
+## ✅ Definition of Done
+
+Settings page is complete when:
+
+### Functionality:
+- [ ] User can view all current settings
+- [ ] User can edit display name
+- [ ] User can add/remove holidays (checkboxes work)
+- [ ] Holiday changes save to database
+- [ ] User can change privacy settings
+- [ ] Privacy settings save to database
+- [ ] Delete account flow works correctly
+- [ ] All sections are accessible from navigation
+
+### UX:
+- [ ] Success messages show after saving
+- [ ] Error messages show if save fails
+- [ ] Loading states during saves
+- [ ] Confirmation modal for destructive actions
+- [ ] Mobile responsive
+- [ ] Desktop layout looks good
+- [ ] All links work (Terms, Privacy, etc.)
+
+### Data:
+- [ ] holidays_json updates correctly in database
+- [ ] Privacy settings persist across sessions
+- [ ] Account deletion removes all user data
+- [ ] No console errors
+
+---
+
+## 🔄 Integration with Planner
+
+### After Editing Holidays:
+When user saves holiday preferences, the Planner should automatically update to show:
+- New holidays added → appear in "Upcoming" section
+- Removed holidays → disappear from Planner
+- No page refresh needed (real-time update or show "Refresh to see changes")
+
+### Example Flow:
+1. User goes to Settings
+2. User checks "Diwali" holiday
+3. User clicks [Save Changes]
+4. Success toast: "Holiday preferences saved!"
+5. User navigates to Planner
+6. Planner now shows "Diwali in 45 days"
+
+---
+
+## 🚫 Out of Scope (Don't Build Yet)
+
+### Not Needed Now:
+- ❌ Email notification settings (just show "Coming Soon")
+- ❌ SMS notification settings
+- ❌ Push notification toggles
+- ❌ Custom holiday date/time input
+- ❌ Export data feature
+- ❌ Change password (handled by auth provider)
+- ❌ Two-factor authentication
+- ❌ Language preferences
+- ❌ Theme customization (dark mode)
+
+---
+
+## 📦 Implementation Order
+
+### Phase 1: Basic Structure
+1. Create Settings page route (`/settings` or `/profile`)
+2. Add Settings link to main navigation
+3. Build page layout with all sections (empty states)
+4. Add back button to return to previous page
+
+### Phase 2: Account Section
+5. Display user name and email (read from database)
+6. Build Edit Profile modal
+7. Connect name edit to database
+8. Add validation and error handling
+
+### Phase 3: Holiday Preferences (PRIORITY)
+9. Display current selected holidays as checkboxes
+10. Build collapsible "View all holidays" section
+11. Add save functionality
+12. Connect to database (update holidays_json)
+13. Show success/error messages
+
+### Phase 4: Other Sections
+14. Build Privacy settings with radio buttons
+15. Add About section with links
+16. Add Notifications placeholder section
+
+### Phase 5: Danger Zone
+17. Build Delete Account button
+18. Create confirmation modal
+19. Add "DELETE" text validation
+20. Implement account deletion logic
+21. Test logout and redirect
+
+### Phase 6: Polish
+22. Add loading states
+23. Add success/error toasts
+24. Mobile responsive check
+25. Test all save flows
+
+---
+
+## 💬 Copy Reference
+
+### Success Messages:
+- "Settings saved!" (generic)
+- "Holiday preferences updated!" (specific)
+- "Privacy settings saved!" (specific)
+- "Profile updated!" (name change)
+
+### Error Messages:
+- "Couldn't save settings. Please try again."
+- "Name cannot be empty."
+- "Something went wrong. Please try again."
+
+### Confirmation Messages:
+- Delete account: "Type 'DELETE' to confirm"
+- Unsaved changes: "You have unsaved changes. Leave anyway?"
+
+### Empty States:
+- No holidays selected: "You haven't selected any holidays yet. Choose the ones you celebrate so we can remind you."
+- Coming soon: "We're working on this feature. Check back soon!"
+
+---
+
+## 🎯 User Flow Examples
+
+### Example 1: Edit Holidays
+1. User clicks "Settings" in navigation
+2. Settings page loads with current settings
+3. User sees "Holidays I Celebrate" section
+4. User checks "Kwanzaa" checkbox
+5. User clicks [Save Changes]
+6. Success toast: "Holiday preferences updated!"
+7. User returns to Planner
+8. Kwanzaa now appears in upcoming holidays
+
+### Example 2: Delete Account
+1. User scrolls to "Danger Zone"
+2. User clicks [Delete My Account]
+3. Confirmation modal appears
+4. User types "DELETE" in confirmation field
+5. [Delete Forever] button becomes enabled
+6. User clicks [Delete Forever]
+7. Account is deleted
+8. User is logged out
+9. User is redirected to landing page
+10. Success message: "Your account has been deleted."
+
+---
+
+This gives users full control over their settings while maintaining the calm, pressure-free experience!
