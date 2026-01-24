@@ -50,7 +50,7 @@ Authentication is handled through passport.js with OIDC strategy, providing secu
 - **Migrations**: Managed via drizzle-kit with output to /migrations directory
 
 Core tables:
-- users: User accounts from Replit Auth (includes onboardingCompleted, holidaysJson for preferences)
+- users: User accounts from Replit Auth (includes birthday, onboardingCompleted, holidaysJson for preferences)
 - sessions: Session storage for authentication
 - wishlists: User wishlists with unique share tokens
 - items: Wishlist items with sustainability metadata
