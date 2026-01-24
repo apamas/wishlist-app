@@ -32,7 +32,7 @@ export interface IStorage {
 
   searchUsers(query: string, excludeUserId: string): Promise<User[]>;
   getUserById(id: string): Promise<User | undefined>;
-  updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string; profileImageUrl?: string }): Promise<User | undefined>;
+  updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string; birthday?: string; holidaysJson?: string; profileImageUrl?: string }): Promise<User | undefined>;
   
   createFriendship(data: InsertFriendship): Promise<Friendship>;
   getFriendship(userId1: string, userId2: string): Promise<Friendship | undefined>;
@@ -168,7 +168,7 @@ class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string; profileImageUrl?: string }): Promise<User | undefined> {
+  async updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string; birthday?: string; holidaysJson?: string; profileImageUrl?: string }): Promise<User | undefined> {
     const updateData: Record<string, any> = {
       profileCompleted: new Date(),
       updatedAt: new Date(),
@@ -185,6 +185,12 @@ class DatabaseStorage implements IStorage {
     }
     if (data.phone !== undefined && data.phone !== "") {
       updateData.phone = data.phone;
+    }
+    if (data.birthday !== undefined) {
+      updateData.birthday = data.birthday;
+    }
+    if (data.holidaysJson !== undefined) {
+      updateData.holidaysJson = data.holidaysJson;
     }
     if (data.profileImageUrl !== undefined) {
       updateData.profileImageUrl = data.profileImageUrl;
@@ -253,6 +259,7 @@ class DatabaseStorage implements IStorage {
       firstName: users.firstName,
       lastName: users.lastName,
       phone: users.phone,
+      birthday: users.birthday,
       profileImageUrl: users.profileImageUrl,
       profileCompleted: users.profileCompleted,
       onboardingCompleted: users.onboardingCompleted,
@@ -275,6 +282,7 @@ class DatabaseStorage implements IStorage {
       firstName: users.firstName,
       lastName: users.lastName,
       phone: users.phone,
+      birthday: users.birthday,
       profileImageUrl: users.profileImageUrl,
       profileCompleted: users.profileCompleted,
       onboardingCompleted: users.onboardingCompleted,

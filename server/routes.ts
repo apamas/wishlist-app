@@ -406,9 +406,9 @@ export async function registerRoutes(
   app.patch("/api/users/profile", isAuthenticated, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
-      const { firstName, lastName, email, phone, profileImageUrl } = req.body;
+      const { firstName, lastName, email, phone, birthday, holidaysJson, profileImageUrl } = req.body;
 
-      if (!firstName && !lastName && !email && !phone && profileImageUrl === undefined) {
+      if (!firstName && !lastName && !email && !phone && birthday === undefined && holidaysJson === undefined && profileImageUrl === undefined) {
         return res.status(400).json({ message: "At least one field must be provided" });
       }
 
@@ -425,6 +425,8 @@ export async function registerRoutes(
         lastName: lastName || undefined,
         email: email || undefined,
         phone: phone || undefined,
+        birthday: birthday,
+        holidaysJson: holidaysJson,
         profileImageUrl: normalizedImageUrl,
       });
 

@@ -21,6 +21,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   phone: varchar("phone"),
+  birthday: varchar("birthday"),
   profileImageUrl: varchar("profile_image_url"),
   profileCompleted: timestamp("profile_completed"),
   onboardingCompleted: boolean("onboarding_completed").default(false),
