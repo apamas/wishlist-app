@@ -1,0 +1,268 @@
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Calendar, Gift, ChevronRight, Sparkles, Star, Users } from "lucide-react";
+import { Header } from "@/components/header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/hooks/use-auth";
+import { useLocation } from "wouter";
+import type { User } from "@shared/schema";
+
+interface FriendWithId extends User {
+  friendshipId: number;
+}
+
+const HOLIDAY_DATES: Record<string, { month: number; day: number; name: string; emoji: string }> = {
+  "new-year":         { month: 0,  day: 1,  name: "New Year's Day",   emoji: "🎆" },
+  "valentines":       { month: 1,  day: 14, name: "Valentine's Day",  emoji: "💝" },
+  "lunar-new-year":   { month: 1,  day: 17, name: "Lunar New Year",   emoji: "🧧" },
+  "easter":           { month: 3,  day: 5,  name: "Easter",           emoji: "🐣" },
+  "mothers-day":      { month: 4,  day: 10, name: "Mother's Day",     emoji: "💐" },
+  "fathers-day":      { month: 5,  day: 21, name: "Father's Day",     emoji: "👔" },
+  "eid":              { month: 2,  day: 31, name: "Eid",              emoji: "🌙" },
+  "thanksgiving":     { month: 10, day: 27, name: "Thanksgiving",     emoji: "🦃" },
+  "diwali":           { month: 9,  day: 20, name: "Diwali",           emoji: "🪔" },
+  "hanukkah":         { month: 11, day: 14, name: "Hanukkah",         emoji: "🕎" },
+  "christmas":        { month: 11, day: 25, name: "Christmas",        emoji: "🎄" },
+  "kwanzaa":          { month: 11, day: 26, name: "Kwanzaa",          emoji: "🕯️" },
+};
+
+interface PlannerEvent {
+  id: string;
+  type: "birthday" | "holiday";
+  label: string;
+  emoji: string;
+  daysUntil: number;
+  date: Date;
+  friend: FriendWithId;
+}
+
+function getNextOccurrence(month: number, day: number): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let next = new Date(today.getFullYear(), month, day);
+  if (next <= today) next = new Date(today.getFullYear() + 1, month, day);
+  return next;
+}
+
+function getDaysUntil(date: Date): number {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.ceil((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+}
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+}
+
+function getUrgencyStyle(days: number) {
+  if (days === 0)  return { badge: "bg-red-500 text-white",    card: "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30",       label: "Today!" };
+  if (days <= 3)   return { badge: "bg-orange-500 text-white", card: "border-orange-200 bg-orange-50 dark:border-orange-900 dark:bg-orange-950/30", label: `${days}d` };
+  if (days <= 7)   return { badge: "bg-amber-500 text-white",  card: "border-amber-100 bg-amber-50/60 dark:border-amber-900 dark:bg-amber-950/20",  label: `${days}d` };
+  if (days <= 30)  return { badge: "bg-primary text-primary-foreground", card: "", label: `${days}d` };
+  return              { badge: "bg-muted text-muted-foreground", card: "", label: `${days}d` };
+}
+
+function getUserInitials(u: User) {
+  if (u.firstName) return (u.firstName[0] + (u.lastName?.[0] ?? "")).toUpperCase();
+  return (u.email?.[0] ?? "?").toUpperCase();
+}
+
+function getUserDisplayName(u: User) {
+  if (u.firstName || u.lastName) return `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim();
+  return u.email ?? "Friend";
+}
+
+function computeEvents(friends: FriendWithId[]): PlannerEvent[] {
+  const events: PlannerEvent[] = [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const cutoff = new Date(today.getTime() + 365 * 24 * 60 * 60 * 1000);
+
+  for (const friend of friends) {
+    if (friend.birthday) {
+      const parts = friend.birthday.split("-");
+      const month = parseInt(parts[1], 10) - 1;
+      const day   = parseInt(parts[2], 10);
+      const next  = getNextOccurrence(month, day);
+      if (next <= cutoff) {
+        events.push({ id: `bday-${friend.id}`, type: "birthday", label: "Birthday", emoji: "🎂", daysUntil: getDaysUntil(next), date: next, friend });
+      }
+    }
+
+    if (friend.holidaysJson) {
+      try {
+        const holidays: string[] = JSON.parse(friend.holidaysJson);
+        for (const hId of holidays) {
+          const def = HOLIDAY_DATES[hId];
+          if (!def) continue;
+          const next = getNextOccurrence(def.month, def.day);
+          if (next <= cutoff) {
+            events.push({ id: `holiday-${friend.id}-${hId}`, type: "holiday", label: def.name, emoji: def.emoji, daysUntil: getDaysUntil(next), date: next, friend });
+          }
+        }
+      } catch { /* ignore */ }
+    }
+  }
+
+  return events.sort((a, b) => a.daysUntil - b.daysUntil);
+}
+
+function EventCard({ event, onViewWishlist }: { event: PlannerEvent; onViewWishlist: () => void }) {
+  const urgency = getUrgencyStyle(event.daysUntil);
+  const name = getUserDisplayName(event.friend);
+  const firstName = name.split(" ")[0];
+
+  return (
+    <Card className={`transition-all ${urgency.card}`}>
+      <CardContent className="p-4">
+        <div className="flex items-center gap-3">
+          <div className="relative flex-shrink-0">
+            <Avatar className="h-11 w-11">
+              <AvatarImage src={event.friend.profileImageUrl || undefined} />
+              <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
+                {getUserInitials(event.friend)}
+              </AvatarFallback>
+            </Avatar>
+            <span className="absolute -bottom-1 -right-1 text-base leading-none">{event.emoji}</span>
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-sm truncate">{name}</p>
+            <p className="text-xs text-muted-foreground">{event.label} · {formatDate(event.date)}</p>
+          </div>
+
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Badge className={`text-xs px-2 py-0.5 rounded-full font-semibold ${urgency.badge}`}>
+              {event.daysUntil === 0 ? "Today!" : urgency.label}
+            </Badge>
+            <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={onViewWishlist} title={`View ${name}'s wishlist`}>
+              <Gift className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        {event.daysUntil <= 3 && (
+          <div className="mt-3 pt-3 border-t border-border/50">
+            <Button size="sm" className="w-full gap-2 h-8" onClick={onViewWishlist}>
+              <Gift className="h-3.5 w-3.5" />
+              View {firstName}'s Wishlist
+              <ChevronRight className="h-3.5 w-3.5 ml-auto" />
+            </Button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function Planner() {
+  const { user, isLoading: authLoading } = useAuth();
+  const [, setLocation] = useLocation();
+
+  const { data: friends = [], isLoading: friendsLoading } = useQuery<FriendWithId[]>({
+    queryKey: ["/api/friends"],
+    enabled: !!user,
+  });
+
+  const events = useMemo(() => computeEvents(friends), [friends]);
+  const upcomingEvents = events.filter(e => e.daysUntil <= 30);
+  const laterEvents    = events.filter(e => e.daysUntil > 30);
+  const isLoading = authLoading || friendsLoading;
+
+  return (
+    <div className="min-h-screen bg-background pb-24 sm:pb-8">
+      <Header />
+      <main className="container max-w-2xl px-4 py-6 md:px-8 md:py-8 mx-auto">
+
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2" data-testid="heading-planner">
+            <Calendar className="h-6 w-6 text-primary" />
+            Gift Planner
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1">Upcoming moments to celebrate with friends</p>
+        </div>
+
+        {isLoading && (
+          <div className="space-y-3">
+            {[1,2,3].map(i => (
+              <Card key={i}><CardContent className="p-4">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-11 w-11 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                  <Skeleton className="h-6 w-12 rounded-full" />
+                </div>
+              </CardContent></Card>
+            ))}
+          </div>
+        )}
+
+        {!isLoading && friends.length === 0 && (
+          <Card className="border-dashed">
+            <CardContent className="py-14 text-center">
+              <div className="rounded-full bg-muted p-4 w-fit mx-auto mb-4">
+                <Users className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <h2 className="text-base font-semibold mb-1">Add friends to see their events</h2>
+              <p className="text-sm text-muted-foreground max-w-xs mx-auto mb-5">
+                Once your friends set their birthdays and preferred holidays, they'll show up here.
+              </p>
+              <Button onClick={() => setLocation("/friends")} className="gap-2">
+                <Users className="h-4 w-4" />
+                Find Friends
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {!isLoading && friends.length > 0 && events.length === 0 && (
+          <Card className="border-dashed">
+            <CardContent className="py-14 text-center">
+              <div className="rounded-full bg-muted p-4 w-fit mx-auto mb-4">
+                <Sparkles className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <h2 className="text-base font-semibold mb-1">No upcoming events yet</h2>
+              <p className="text-sm text-muted-foreground max-w-xs mx-auto mb-5">
+                Ask your friends to add their birthday and preferred holidays to their profile.
+              </p>
+              <Button variant="outline" onClick={() => setLocation("/friends")}>View Friends</Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {!isLoading && upcomingEvents.length > 0 && (
+          <section className="mb-6">
+            <div className="flex items-center gap-2 mb-3">
+              <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
+              <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider">Coming Up · Next 30 Days</h2>
+            </div>
+            <div className="space-y-2.5">
+              {upcomingEvents.map(e => (
+                <EventCard key={e.id} event={e} onViewWishlist={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!isLoading && laterEvents.length > 0 && (
+          <section>
+            <div className="flex items-center gap-2 mb-3">
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Later This Year</h2>
+            </div>
+            <div className="space-y-2.5">
+              {laterEvents.map(e => (
+                <EventCard key={e.id} event={e} onViewWishlist={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
