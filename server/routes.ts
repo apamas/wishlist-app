@@ -652,6 +652,139 @@ export async function registerRoutes(
     }
   });
 
+  const HOLIDAY_DATES: Record<string, { month: number; day: number; name: string }> = {
+    "christmas": { month: 12, day: 25, name: "Christmas" },
+    "hanukkah": { month: 12, day: 14, name: "Hanukkah" },
+    "thanksgiving": { month: 11, day: 27, name: "Thanksgiving" },
+    "diwali": { month: 10, day: 20, name: "Diwali" },
+    "easter": { month: 4, day: 20, name: "Easter" },
+    "mothers-day": { month: 5, day: 11, name: "Mother's Day" },
+    "fathers-day": { month: 6, day: 15, name: "Father's Day" },
+    "valentines": { month: 2, day: 14, name: "Valentine's Day" },
+    "new-year": { month: 1, day: 1, name: "New Year" },
+    "eid": { month: 3, day: 30, name: "Eid" },
+    "lunar-new-year": { month: 1, day: 29, name: "Lunar New Year" },
+    "kwanzaa": { month: 12, day: 26, name: "Kwanzaa" },
+  };
+
+  function getNextOccurrence(month: number, day: number): Date {
+    const now = new Date();
+    const thisYear = now.getFullYear();
+    let next = new Date(thisYear, month - 1, day);
+    if (next < now) {
+      next = new Date(thisYear + 1, month - 1, day);
+    }
+    return next;
+  }
+
+  function daysBetween(a: Date, b: Date): number {
+    const msPerDay = 86400000;
+    return Math.round((b.getTime() - a.getTime()) / msPerDay);
+  }
+
+  app.get("/api/planner/events", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const now = new Date();
+      const events: Array<{
+        type: "birthday" | "holiday";
+        title: string;
+        date: string;
+        daysUntil: number;
+        link: string;
+        personId?: string;
+        holidayId?: string;
+      }> = [];
+
+      const [friends, peopleList, currentUser] = await Promise.all([
+        storage.getAcceptedFriends(userId),
+        storage.getPeopleByUserId(userId),
+        storage.getUserById(userId),
+      ]);
+
+      for (const friend of friends) {
+        if (friend.birthday) {
+          const parts = friend.birthday.split("-");
+          if (parts.length >= 3) {
+            const month = parseInt(parts[1], 10);
+            const day = parseInt(parts[2], 10);
+            if (!isNaN(month) && !isNaN(day)) {
+              const next = getNextOccurrence(month, day);
+              const diff = daysBetween(now, next);
+              if (diff >= 0 && diff <= 90) {
+                const name = friend.firstName
+                  ? `${friend.firstName}${friend.lastName ? " " + friend.lastName : ""}`
+                  : friend.email || "Friend";
+                events.push({
+                  type: "birthday",
+                  title: `${name}'s Birthday`,
+                  date: next.toISOString().split("T")[0],
+                  daysUntil: diff,
+                  link: `/friends/${friend.id}/wishlist`,
+                  personId: friend.id,
+                });
+              }
+            }
+          }
+        }
+      }
+
+      for (const person of peopleList) {
+        if (person.birthday) {
+          const parts = person.birthday.split("-");
+          if (parts.length >= 3) {
+            const month = parseInt(parts[1], 10);
+            const day = parseInt(parts[2], 10);
+            if (!isNaN(month) && !isNaN(day)) {
+              const next = getNextOccurrence(month, day);
+              const diff = daysBetween(now, next);
+              if (diff >= 0 && diff <= 90) {
+                events.push({
+                  type: "birthday",
+                  title: `${person.name}'s Birthday`,
+                  date: next.toISOString().split("T")[0],
+                  daysUntil: diff,
+                  link: `/wishlist`,
+                });
+              }
+            }
+          }
+        }
+      }
+
+      if (currentUser?.holidaysJson) {
+        try {
+          const holidays: string[] = JSON.parse(currentUser.holidaysJson);
+          for (const hid of holidays) {
+            const info = HOLIDAY_DATES[hid];
+            if (info) {
+              const next = getNextOccurrence(info.month, info.day);
+              const diff = daysBetween(now, next);
+              if (diff >= 0 && diff <= 90) {
+                events.push({
+                  type: "holiday",
+                  title: info.name,
+                  date: next.toISOString().split("T")[0],
+                  daysUntil: diff,
+                  link: `/wishlist`,
+                  holidayId: hid,
+                });
+              }
+            }
+          }
+        } catch (e) {
+          // ignore parse errors
+        }
+      }
+
+      events.sort((a, b) => a.daysUntil - b.daysUntil);
+      res.json(events.slice(0, 6));
+    } catch (error) {
+      console.error("Error fetching planner events:", error);
+      res.status(500).json({ message: "Failed to fetch planner events" });
+    }
+  });
+
   // People management routes (gift recipients)
   app.get("/api/people", isAuthenticated, async (req: any, res: Response) => {
     try {
