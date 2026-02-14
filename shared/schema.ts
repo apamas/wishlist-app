@@ -136,3 +136,71 @@ export const insertFriendshipSchema = createInsertSchema(friendships).omit({
 
 export type Friendship = typeof friendships.$inferSelect;
 export type InsertFriendship = z.infer<typeof insertFriendshipSchema>;
+
+export const giftGroups = pgTable("gift_groups", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  ownerId: varchar("owner_id").notNull(),
+  gameType: text("game_type").notNull().default("secret_santa"),
+  budget: text("budget"),
+  eventDate: text("event_date"),
+  notes: text("notes"),
+  inviteCode: varchar("invite_code").notNull().unique(),
+  matchesGenerated: boolean("matches_generated").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const groupMembers = pgTable("group_members", {
+  id: serial("id").primaryKey(),
+  groupId: serial("group_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+});
+
+export const groupItems = pgTable("group_items", {
+  id: serial("id").primaryKey(),
+  groupId: serial("group_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  name: text("name").notNull(),
+  link: text("link"),
+  category: text("category").notNull().default("product"),
+  notes: text("notes"),
+  conditionPreference: text("condition_preference"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const groupMatches = pgTable("group_matches", {
+  id: serial("id").primaryKey(),
+  groupId: serial("group_id").notNull(),
+  giverId: varchar("giver_id").notNull(),
+  receiverId: varchar("receiver_id").notNull(),
+});
+
+export const groupItemClaims = pgTable("group_item_claims", {
+  id: serial("id").primaryKey(),
+  groupItemId: serial("group_item_id").notNull(),
+  claimerId: varchar("claimer_id").notNull(),
+  claimedAt: timestamp("claimed_at").defaultNow().notNull(),
+});
+
+export const insertGiftGroupSchema = createInsertSchema(giftGroups).omit({
+  id: true,
+  createdAt: true,
+  inviteCode: true,
+  matchesGenerated: true,
+});
+
+export const insertGroupItemSchema = createInsertSchema(groupItems).omit({
+  id: true,
+  createdAt: true,
+}).extend({
+  category: categoryEnum.optional(),
+});
+
+export type GiftGroup = typeof giftGroups.$inferSelect;
+export type InsertGiftGroup = z.infer<typeof insertGiftGroupSchema>;
+export type GroupMember = typeof groupMembers.$inferSelect;
+export type GroupItem = typeof groupItems.$inferSelect;
+export type InsertGroupItem = z.infer<typeof insertGroupItemSchema>;
+export type GroupMatch = typeof groupMatches.$inferSelect;
+export type GroupItemClaim = typeof groupItemClaims.$inferSelect;

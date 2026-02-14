@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
 import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
-import { insertItemSchema, insertPurchaseSchema, updateItemSchema, type Category, type SustainabilityInsight, type ConditionPreference } from "@shared/schema";
+import { insertItemSchema, insertPurchaseSchema, updateItemSchema, insertGiftGroupSchema, insertGroupItemSchema, type Category, type SustainabilityInsight, type ConditionPreference } from "@shared/schema";
 import OpenAI from "openai";
 
 const objectStorageService = new ObjectStorageService();
@@ -818,6 +818,190 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error creating person:", error);
       res.status(500).json({ message: "Failed to add person" });
+    }
+  });
+
+  // ─── Groups ───────────────────────────────────────────
+
+  app.post("/api/groups", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validated = insertGiftGroupSchema.parse({ ...req.body, ownerId: userId });
+      const group = await storage.createGiftGroup({ name: validated.name, ownerId: userId, budget: validated.budget ?? undefined, eventDate: validated.eventDate ?? undefined, notes: validated.notes ?? undefined });
+      await storage.addGroupMember(group.id, userId);
+      res.status(201).json(group);
+    } catch (error: any) {
+      console.error("Error creating group:", error);
+      if (error.name === "ZodError") {
+        res.status(400).json({ message: "Invalid group data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create group" });
+      }
+    }
+  });
+
+  app.get("/api/groups", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const groups = await storage.getGroupsByUserId(userId);
+      const groupsWithCount = await Promise.all(groups.map(async (g) => {
+        const members = await storage.getGroupMembers(g.id);
+        return { ...g, memberCount: members.length };
+      }));
+      res.json(groupsWithCount);
+    } catch (error) {
+      console.error("Error fetching groups:", error);
+      res.status(500).json({ message: "Failed to fetch groups" });
+    }
+  });
+
+  app.get("/api/groups/:id", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const groupId = parseInt(req.params.id);
+      const group = await storage.getGiftGroupById(groupId);
+      if (!group) return res.status(404).json({ message: "Group not found" });
+      const isMember = await storage.isGroupMember(groupId, userId);
+      if (!isMember) return res.status(403).json({ message: "Not a member of this group" });
+      const members = await storage.getGroupMembers(groupId);
+      res.json({ ...group, members });
+    } catch (error) {
+      console.error("Error fetching group:", error);
+      res.status(500).json({ message: "Failed to fetch group" });
+    }
+  });
+
+  app.post("/api/groups/join", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { inviteCode } = req.body;
+      if (!inviteCode) return res.status(400).json({ message: "Invite code is required" });
+      const group = await storage.getGiftGroupByInviteCode(inviteCode.toUpperCase());
+      if (!group) return res.status(404).json({ message: "Group not found" });
+      const already = await storage.isGroupMember(group.id, userId);
+      if (already) return res.status(400).json({ message: "Already a member" });
+      await storage.addGroupMember(group.id, userId);
+      res.json(group);
+    } catch (error) {
+      console.error("Error joining group:", error);
+      res.status(500).json({ message: "Failed to join group" });
+    }
+  });
+
+  app.post("/api/groups/:id/items", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const groupId = parseInt(req.params.id);
+      const isMember = await storage.isGroupMember(groupId, userId);
+      if (!isMember) return res.status(403).json({ message: "Not a member" });
+      const validated = insertGroupItemSchema.parse({ ...req.body, groupId, userId });
+      const item = await storage.createGroupItem({ groupId, userId, name: validated.name, link: validated.link ?? undefined, category: validated.category || "product", notes: validated.notes ?? undefined, conditionPreference: validated.conditionPreference ?? undefined });
+      res.status(201).json(item);
+    } catch (error: any) {
+      console.error("Error creating group item:", error);
+      if (error.name === "ZodError") {
+        res.status(400).json({ message: "Invalid item data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create item" });
+      }
+    }
+  });
+
+  app.get("/api/groups/:id/items/:userId", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const currentUserId = req.user.claims.sub;
+      const groupId = parseInt(req.params.id);
+      const targetUserId = req.params.userId;
+      const isMember = await storage.isGroupMember(groupId, currentUserId);
+      if (!isMember) return res.status(403).json({ message: "Not a member" });
+      const items = await storage.getGroupItemsByGroupAndUser(groupId, targetUserId);
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching group items:", error);
+      res.status(500).json({ message: "Failed to fetch items" });
+    }
+  });
+
+  app.delete("/api/groups/:id/items/:itemId", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const groupId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const isMember = await storage.isGroupMember(groupId, userId);
+      if (!isMember) return res.status(403).json({ message: "Not a member" });
+      const items = await storage.getGroupItemsByGroupAndUser(groupId, userId);
+      const ownsItem = items.some(i => i.id === itemId);
+      if (!ownsItem) return res.status(403).json({ message: "Not your item" });
+      await storage.deleteGroupItem(itemId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting group item:", error);
+      res.status(500).json({ message: "Failed to delete item" });
+    }
+  });
+
+  app.post("/api/groups/:id/matches", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const groupId = parseInt(req.params.id);
+      const group = await storage.getGiftGroupById(groupId);
+      if (!group) return res.status(404).json({ message: "Group not found" });
+      if (group.ownerId !== userId) return res.status(403).json({ message: "Only the group owner can generate matches" });
+      const members = await storage.getGroupMembers(groupId);
+      if (members.length < 2) return res.status(400).json({ message: "Need at least 2 members" });
+      const memberIds = members.map(m => m.userId);
+      const matches = await storage.generateMatches(groupId, memberIds);
+      res.json(matches);
+    } catch (error) {
+      console.error("Error generating matches:", error);
+      res.status(500).json({ message: "Failed to generate matches" });
+    }
+  });
+
+  app.get("/api/groups/:id/my-match", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const groupId = parseInt(req.params.id);
+      const isMember = await storage.isGroupMember(groupId, userId);
+      if (!isMember) return res.status(403).json({ message: "Not a member" });
+      const match = await storage.getMatchForGiver(groupId, userId);
+      if (!match) return res.status(404).json({ message: "No match found" });
+      const receiver = await storage.getUserById(match.receiverId);
+      const receiverItems = await storage.getGroupItemsByGroupAndUser(groupId, match.receiverId);
+      const claims = await storage.getClaimsByGroupId(groupId);
+      res.json({ match, receiver, items: receiverItems, claims });
+    } catch (error) {
+      console.error("Error fetching match:", error);
+      res.status(500).json({ message: "Failed to fetch match" });
+    }
+  });
+
+  app.post("/api/groups/:id/items/:itemId/claim", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const groupId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const isMember = await storage.isGroupMember(groupId, userId);
+      if (!isMember) return res.status(403).json({ message: "Not a member" });
+      const claim = await storage.claimGroupItem(itemId, userId);
+      res.status(201).json(claim);
+    } catch (error) {
+      console.error("Error claiming item:", error);
+      res.status(500).json({ message: "Failed to claim item" });
+    }
+  });
+
+  app.get("/api/groups/:id/claims", isAuthenticated, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const groupId = parseInt(req.params.id);
+      const isMember = await storage.isGroupMember(groupId, userId);
+      if (!isMember) return res.status(403).json({ message: "Not a member" });
+      const claims = await storage.getClaimsByGroupId(groupId);
+      res.json(claims);
+    } catch (error) {
+      console.error("Error fetching claims:", error);
+      res.status(500).json({ message: "Failed to fetch claims" });
     }
   });
 

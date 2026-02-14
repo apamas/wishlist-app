@@ -12,6 +12,7 @@ Key features:
 - AI-powered sustainability insights using OpenAI API
 - Anonymous gift purchase coordination for shared wishlist viewers
 - Social friends system: search for users, send/accept friend requests, view all friends' wishlists
+- Gift exchange groups: Secret Santa with invite codes, match generation, item claiming
 - Mobile-first responsive design with dark/light theme support
 
 ## User Preferences

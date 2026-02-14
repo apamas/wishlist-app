@@ -1,4 +1,4 @@
-import { Calendar, Heart, Settings, Users } from "lucide-react";
+import { Calendar, Heart, Settings, Users, Users2 } from "lucide-react";
 import { useLocation, Link } from "wouter";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
@@ -19,6 +19,7 @@ export function BottomNav() {
   const navItems = [
     { path: "/",        icon: Calendar, label: "Planner"  },
     { path: "/friends", icon: Users,    label: "Friends"  },
+    { path: "/groups",  icon: Users2,   label: "Groups"   },
     { path: "/wishlist",icon: Heart,    label: "Wishlist" },
     { path: "/profile", icon: Settings, label: "Settings" },
   ];

@@ -1,0 +1,167 @@
+Add a "Groups" feature for gift exchange games. Follow the existing patterns in the codebase exactly — Drizzle ORM schema, IStorage interface, Express routes, React + Wouter frontend.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 1 — shared/schema.ts
+Add these new tables at the bottom, before the export types section. Follow the exact same Drizzle patterns already used:
+
+export const giftGroups = pgTable("gift_groups", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  ownerId: varchar("owner_id").notNull(),
+  gameType: text("game_type").notNull().default("secret_santa"),
+  budget: text("budget"),
+  eventDate: text("event_date"),
+  notes: text("notes"),
+  inviteCode: varchar("invite_code").notNull().unique(),
+  matchesGenerated: boolean("matches_generated").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const groupMembers = pgTable("group_members", {
+  id: serial("id").primaryKey(),
+  groupId: serial("group_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+});
+
+export const groupItems = pgTable("group_items", {
+  id: serial("id").primaryKey(),
+  groupId: serial("group_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  name: text("name").notNull(),
+  link: text("link"),
+  category: text("category").notNull().default("product"),
+  notes: text("notes"),
+  conditionPreference: text("condition_preference"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const groupMatches = pgTable("group_matches", {
+  id: serial("id").primaryKey(),
+  groupId: serial("group_id").notNull(),
+  giverId: varchar("giver_id").notNull(),
+  receiverId: varchar("receiver_id").notNull(),
+});
+
+export const groupItemClaims = pgTable("group_item_claims", {
+  id: serial("id").primaryKey(),
+  groupItemId: serial("group_item_id").notNull(),
+  claimerId: varchar("claimer_id").notNull(),
+  claimedAt: timestamp("claimed_at").defaultNow().notNull(),
+});
+
+export type GiftGroup = typeof giftGroups.$inferSelect;
+export type GroupMember = typeof groupMembers.$inferSelect;
+export type GroupItem = typeof groupItems.$inferSelect;
+export type GroupMatch = typeof groupMatches.$inferSelect;
+export type GroupItemClaim = typeof groupItemClaims.$inferSelect;
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 2 — server/storage.ts
+Import the 5 new tables from @shared/schema.
+Add these methods to the IStorage interface and implement them in DatabaseStorage, following the exact same patterns as existing methods:
+
+  // Groups
+  createGiftGroup(data: { name: string; ownerId: string; budget?: string; eventDate?: string; notes?: string }): Promise<GiftGroup>;
+  getGiftGroupByInviteCode(code: string): Promise<GiftGroup | undefined>;
+  getGiftGroupById(id: number): Promise<GiftGroup | undefined>;
+  getGroupsByUserId(userId: string): Promise<GiftGroup[]>;
+  
+  // Members
+  addGroupMember(groupId: number, userId: string): Promise<GroupMember>;
+  getGroupMembers(groupId: number): Promise<Array<GroupMember & { user: User }>>;
+  isGroupMember(groupId: number, userId: string): Promise<boolean>;
+  
+  // Group items
+  createGroupItem(data: { groupId: number; userId: string; name: string; link?: string; category: string; notes?: string; conditionPreference?: string }): Promise<GroupItem>;
+  getGroupItemsByGroupAndUser(groupId: number, userId: string): Promise<GroupItem[]>;
+  deleteGroupItem(id: number): Promise<void>;
+  
+  // Matches
+  generateMatches(groupId: number, memberIds: string[]): Promise<GroupMatch[]>;
+  getMatchForGiver(groupId: number, giverId: string): Promise<GroupMatch | undefined>;
+  
+  // Claims
+  claimGroupItem(groupItemId: number, claimerId: string): Promise<GroupItemClaim>;
+  getClaimsByGroupId(groupId: number): Promise<GroupItemClaim[]>;
+
+For generateMatches: shuffle the memberIds array randomly, then pair index[i] → index[i+1] (last wraps to first). Delete existing matches for this group first, then insert new ones. Set matchesGenerated = true on the group.
+For createGiftGroup: generate a 6-character uppercase alphanumeric inviteCode using randomBytes (already imported).
+For getGroupMembers: join groupMembers with users table, same pattern as getPendingFriendRequests.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 3 — server/routes.ts
+Add these API routes after the existing friends routes, following the exact same isAuthenticated + req.user.claims.sub pattern:
+
+POST   /api/groups                    — create group (owner joins automatically)
+GET    /api/groups                    — get all groups for current user
+GET    /api/groups/:id                — get group detail + members
+POST   /api/groups/join               — body: { inviteCode } — join group
+POST   /api/groups/:id/items          — add item to my group wishlist
+GET    /api/groups/:id/items/:userId  — get a user's items in a group
+DELETE /api/groups/:id/items/:itemId  — delete own item
+POST   /api/groups/:id/matches        — generate matches (owner only)
+GET    /api/groups/:id/my-match       — get who I'm gifting to + their items
+POST   /api/groups/:id/items/:itemId/claim — mark "I'm getting this"
+GET    /api/groups/:id/claims         — get claims visible to current user
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 4 — DB migration
+After updating shared/schema.ts, run the Drizzle migration to create the new tables. Use the existing drizzle config in drizzle.config.ts. Run: npm run db:push (or whatever the existing db push command is in package.json scripts).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 5 — client/src/pages/groups.tsx (NEW FILE)
+Create this page with the following screens managed by local state (no sub-routes needed):
+
+Screen A — Groups Home (default)
+- Header: "Groups" with a Users2 icon
+- 3 tile cards in a grid:
+  1. "Secret Santa" — active, shows "Create or join" subtitle, clicking goes to Screen B
+  2. "White Elephant" — coming soon badge, muted style
+  3. "Shared List" — coming soon badge, muted style
+- Below tiles: list of user's existing groups from GET /api/groups. Each shows group name, member count, and a "View" button.
+- Floating "+" button to create a new group
+
+Screen B — Create or Join
+- Two options: "Create Group" form and "Join with Code" form
+- Create form fields: Group Name (required), Event Date (optional date input), Budget (optional text e.g. "$30"), Notes/Rules (optional textarea)
+- Join form: single invite code input (uppercase, 6 chars) + Join button
+- On success both navigate to Screen C
+
+Screen C — Group Detail
+- Shows group name, invite code prominently (tap to copy), member list with avatars
+- "My Wishlist for this group" section with user's own items + "Add Item" button
+- If matches not generated: show "Waiting for matches" if not owner, or "Generate Matches" button if owner (only active when 2+ members)
+- If matches generated: show "View My Assignment" button → Screen D
+- Use existing ItemForm component for adding items if possible, otherwise a simple inline form with name/link/notes fields
+
+Screen D — My Assignment
+- Shows "You're gifting to: [Name]" with their avatar
+- Lists their group wishlist items
+- Each item has "I'm getting this" button (calls claim endpoint)
+- Claimed items show a checkmark — hide claimer identity from recipient
+
+White Elephant + Shared List screens:
+- Simple centered card: emoji + "Coming Soon" heading + "Group gifting without the chaos — coming soon." subtext + Back button
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 6 — client/src/components/bottom-nav.tsx
+Add a 5th nav item between Friends and Wishlist:
+{ path: "/groups", icon: Users2, label: "Groups" }
+Import Users2 from lucide-react.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 7 — client/src/App.tsx
+Import Groups from "@/pages/groups" and add:
+<Route path="/groups" component={Groups} />
+<Route path="/groups/:id" component={Groups} />
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DESIGN — use existing CSS variables throughout:
+- bg-background, bg-card, text-foreground, text-muted-foreground
+- border-border, rounded-2xl for cards, rounded-xl for buttons
+- Coming soon badges: bg-muted text-muted-foreground text-xs
+- Primary actions: bg-primary text-primary-foreground
+- Spacing: p-4 on mobile, gap-4 between elements
+
+After all changes verify the app builds with no TypeScript errors. List every file changed.

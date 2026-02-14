@@ -1,11 +1,13 @@
 import { 
   wishlists, items, purchases, friendships, users, people,
+  giftGroups, groupMembers, groupItems, groupMatches, groupItemClaims,
   type Wishlist, type InsertWishlist,
   type Item, type InsertItem,
   type Purchase, type InsertPurchase,
   type SustainabilityInsight,
   type Friendship, type InsertFriendship,
-  type User, type Person, type InsertPerson
+  type User, type Person, type InsertPerson,
+  type GiftGroup, type GroupMember, type GroupItem, type GroupMatch, type GroupItemClaim
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, inArray, or, ilike, ne } from "drizzle-orm";
@@ -44,6 +46,25 @@ export interface IStorage {
   getPeopleByUserId(userId: string): Promise<Person[]>;
   createPerson(data: Omit<InsertPerson, "id" | "createdAt" | "updatedAt">): Promise<Person>;
   updateUserOnboarding(userId: string, data: { holidaysJson?: string; onboardingCompleted?: boolean }): Promise<User | undefined>;
+
+  createGiftGroup(data: { name: string; ownerId: string; budget?: string; eventDate?: string; notes?: string }): Promise<GiftGroup>;
+  getGiftGroupByInviteCode(code: string): Promise<GiftGroup | undefined>;
+  getGiftGroupById(id: number): Promise<GiftGroup | undefined>;
+  getGroupsByUserId(userId: string): Promise<GiftGroup[]>;
+
+  addGroupMember(groupId: number, userId: string): Promise<GroupMember>;
+  getGroupMembers(groupId: number): Promise<Array<GroupMember & { user: User }>>;
+  isGroupMember(groupId: number, userId: string): Promise<boolean>;
+
+  createGroupItem(data: { groupId: number; userId: string; name: string; link?: string; category: string; notes?: string; conditionPreference?: string }): Promise<GroupItem>;
+  getGroupItemsByGroupAndUser(groupId: number, userId: string): Promise<GroupItem[]>;
+  deleteGroupItem(id: number): Promise<void>;
+
+  generateMatches(groupId: number, memberIds: string[]): Promise<GroupMatch[]>;
+  getMatchForGiver(groupId: number, giverId: string): Promise<GroupMatch | undefined>;
+
+  claimGroupItem(groupItemId: number, claimerId: string): Promise<GroupItemClaim>;
+  getClaimsByGroupId(groupId: number): Promise<GroupItemClaim[]>;
 }
 
 function generateShareToken(): string {
@@ -329,6 +350,127 @@ class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return user;
+  }
+
+  async createGiftGroup(data: { name: string; ownerId: string; budget?: string; eventDate?: string; notes?: string }): Promise<GiftGroup> {
+    let attempts = 0;
+    while (attempts < 5) {
+      try {
+        const inviteCode = randomBytes(3).toString("hex").toUpperCase().slice(0, 6);
+        const [group] = await db.insert(giftGroups).values({
+          name: data.name,
+          ownerId: data.ownerId,
+          budget: data.budget,
+          eventDate: data.eventDate,
+          notes: data.notes,
+          inviteCode,
+        }).returning();
+        return group;
+      } catch (error: any) {
+        if (error.code === "23505" && error.constraint?.includes("invite_code")) {
+          attempts++;
+          continue;
+        }
+        throw error;
+      }
+    }
+    throw new Error("Failed to generate unique invite code after 5 attempts");
+  }
+
+  async getGiftGroupByInviteCode(code: string): Promise<GiftGroup | undefined> {
+    const [group] = await db.select().from(giftGroups).where(eq(giftGroups.inviteCode, code));
+    return group;
+  }
+
+  async getGiftGroupById(id: number): Promise<GiftGroup | undefined> {
+    const [group] = await db.select().from(giftGroups).where(eq(giftGroups.id, id));
+    return group;
+  }
+
+  async getGroupsByUserId(userId: string): Promise<GiftGroup[]> {
+    const memberships = await db.select().from(groupMembers).where(eq(groupMembers.userId, userId));
+    if (memberships.length === 0) return [];
+    const groupIds = memberships.map(m => m.groupId);
+    return db.select().from(giftGroups).where(inArray(giftGroups.id, groupIds));
+  }
+
+  async addGroupMember(groupId: number, userId: string): Promise<GroupMember> {
+    const [member] = await db.insert(groupMembers).values({ groupId, userId }).returning();
+    return member;
+  }
+
+  async getGroupMembers(groupId: number): Promise<Array<GroupMember & { user: User }>> {
+    const results = await db.select({
+      id: groupMembers.id,
+      groupId: groupMembers.groupId,
+      userId: groupMembers.userId,
+      joinedAt: groupMembers.joinedAt,
+      user: users,
+    })
+      .from(groupMembers)
+      .innerJoin(users, eq(groupMembers.userId, users.id))
+      .where(eq(groupMembers.groupId, groupId));
+    return results;
+  }
+
+  async isGroupMember(groupId: number, userId: string): Promise<boolean> {
+    const [member] = await db.select().from(groupMembers)
+      .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+    return !!member;
+  }
+
+  async createGroupItem(data: { groupId: number; userId: string; name: string; link?: string; category: string; notes?: string; conditionPreference?: string }): Promise<GroupItem> {
+    const [item] = await db.insert(groupItems).values(data).returning();
+    return item;
+  }
+
+  async getGroupItemsByGroupAndUser(groupId: number, userId: string): Promise<GroupItem[]> {
+    return db.select().from(groupItems)
+      .where(and(eq(groupItems.groupId, groupId), eq(groupItems.userId, userId)));
+  }
+
+  async deleteGroupItem(id: number): Promise<void> {
+    await db.delete(groupItemClaims).where(eq(groupItemClaims.groupItemId, id));
+    await db.delete(groupItems).where(eq(groupItems.id, id));
+  }
+
+  async generateMatches(groupId: number, memberIds: string[]): Promise<GroupMatch[]> {
+    await db.delete(groupMatches).where(eq(groupMatches.groupId, groupId));
+
+    const shuffled = [...memberIds];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    const matches: GroupMatch[] = [];
+    for (let i = 0; i < shuffled.length; i++) {
+      const giverId = shuffled[i];
+      const receiverId = shuffled[(i + 1) % shuffled.length];
+      const [match] = await db.insert(groupMatches).values({ groupId, giverId, receiverId }).returning();
+      matches.push(match);
+    }
+
+    await db.update(giftGroups).set({ matchesGenerated: true }).where(eq(giftGroups.id, groupId));
+    return matches;
+  }
+
+  async getMatchForGiver(groupId: number, giverId: string): Promise<GroupMatch | undefined> {
+    const [match] = await db.select().from(groupMatches)
+      .where(and(eq(groupMatches.groupId, groupId), eq(groupMatches.giverId, giverId)));
+    return match;
+  }
+
+  async claimGroupItem(groupItemId: number, claimerId: string): Promise<GroupItemClaim> {
+    const [claim] = await db.insert(groupItemClaims).values({ groupItemId, claimerId }).returning();
+    return claim;
+  }
+
+  async getClaimsByGroupId(groupId: number): Promise<GroupItemClaim[]> {
+    const items = await db.select().from(groupItems).where(eq(groupItems.groupId, groupId));
+    if (items.length === 0) return [];
+    const itemIds = items.map(i => i.id);
+    return db.select().from(groupItemClaims).where(inArray(groupItemClaims.groupItemId, itemIds));
   }
 }
 

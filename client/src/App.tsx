@@ -16,6 +16,7 @@ import Onboarding from "@/pages/onboarding";
 import Profile from "@/pages/profile";
 import Planner from "@/pages/planner";
 import Demo from "@/pages/demo";
+import Groups from "@/pages/groups";
 import { BottomNav } from "@/components/bottom-nav";
 
 function HomePage() {
@@ -64,6 +65,8 @@ function Router() {
         <Route path="/profile">{() => <AnimatedPage><Profile /></AnimatedPage>}</Route>
         <Route path="/friends">{() => <AnimatedPage><Friends /></AnimatedPage>}</Route>
         <Route path="/friends/:userId/wishlist">{() => <AnimatedPage><FriendWishlist /></AnimatedPage>}</Route>
+        <Route path="/groups">{() => <AnimatedPage><Groups /></AnimatedPage>}</Route>
+        <Route path="/groups/:id">{() => <AnimatedPage><Groups /></AnimatedPage>}</Route>
         <Route path="/shared/:token">{() => <AnimatedPage><SharedWishlist /></AnimatedPage>}</Route>
         <Route path="/demo">{() => <AnimatedPage><Demo /></AnimatedPage>}</Route>
         <Route>{() => <AnimatedPage><NotFound /></AnimatedPage>}</Route>
