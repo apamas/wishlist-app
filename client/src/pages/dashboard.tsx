@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -68,12 +69,19 @@ const wishlistTypeIcons: Record<WishlistType, typeof Gift> = {
 export default function Dashboard() {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
+  const [location] = useLocation();
   const [selectedWishlistId, setSelectedWishlistId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [isCreateWishlistOpen, setIsCreateWishlistOpen] = useState(false);
   const [newWishlistTitle, setNewWishlistTitle] = useState("");
   const [newWishlistType, setNewWishlistType] = useState<WishlistType>("general");
+
+  useEffect(() => {
+    if (location === "/wishlist") {
+      setSelectedWishlistId(null);
+    }
+  }, [location]);
 
   useEffect(() => {
     if (!authLoading && !user) {
