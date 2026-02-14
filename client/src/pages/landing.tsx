@@ -1,4 +1,5 @@
 import { Gift, Leaf, Users, Shield, ArrowRight, Calendar, Star, Sparkles, Check } from "lucide-react";
+import { WishlistLogo } from "@/components/wishlist-logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -50,7 +51,7 @@ export default function Landing() {
         <div className="container flex h-16 items-center justify-between px-4 md:px-8">
           <div className="flex items-center gap-2">
             <div className="rounded-lg bg-primary/10 p-1.5">
-              <Gift className="h-5 w-5 text-primary" />
+              <WishlistLogo className="h-5 w-5 text-primary" />
             </div>
             <span className="text-xl font-bold tracking-tight">Wishlist</span>
           </div>
@@ -217,7 +218,7 @@ export default function Landing() {
         <div className="container px-4 md:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <Gift className="h-5 w-5 text-primary" />
+              <WishlistLogo className="h-5 w-5 text-primary" />
               <span className="font-bold">Wishlist</span>
             </div>
             <p className="text-sm text-muted-foreground">Making gift-giving more thoughtful and sustainable.</p>
