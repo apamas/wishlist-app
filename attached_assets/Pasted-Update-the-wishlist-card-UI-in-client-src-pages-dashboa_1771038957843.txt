@@ -1,0 +1,31 @@
+Update the wishlist card UI in client/src/pages/dashboard.tsx only. No logic changes, no data model changes, no routing changes.
+
+Find the wishlists.map() section that renders the grid of wishlist Cards (around line 525). Replace the entire Card block for each wishlist with this new version:
+
+1. Remove the floating absolute-positioned red Trash2 delete button completely.
+
+2. Add a 3-dot dropdown menu in the top right of the card header instead. Import MoreHorizontal from lucide-react. Import DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger from @/components/ui/dropdown-menu (already in the codebase).
+
+3. The dropdown should have two items:
+   - "Edit" (show a Pencil icon, for now just call e.stopPropagation() — no edit logic needed)
+   - "Delete" (show a Trash2 icon in red, triggers the existing AlertDialog for delete confirmation)
+
+4. The new card structure should be:
+   - Card className: "cursor-pointer rounded-2xl border p-5 hover:shadow-sm transition-shadow" (remove hover-elevate, remove relative)
+   - Inside: a single flex row with items-start justify-between gap-3
+   - Left side: flex items-center gap-3
+     - Icon circle: rounded-full bg-primary/10 p-1.5 (slightly smaller than before)
+     - Icon inside: h-4 w-4 text-primary
+     - Text: CardTitle as a <p> tag with className "font-semibold text-sm leading-tight"
+     - Badge below title: same as before but with mt-1
+   - Right side: the 3-dot DropdownMenuTrigger button with e.stopPropagation() on click
+
+5. Remove CardHeader wrapper — use CardContent with px-5 py-4 instead for tighter padding.
+
+6. Below the Badge, add a subtle sustainability hint row — a <p> with className "text-[13px] mt-2" style={{ color: '#6E8A7E' }} containing a Leaf icon (h-3 w-3 inline mr-1) and the text "Sustainability insights on all items"
+
+Keep the existing AlertDialog for delete confirmation exactly as-is — just move it inside the DropdownMenuItem for Delete.
+
+Also remove the Trash2 import from the top imports line if it's no longer used elsewhere, but only if it's truly unused.
+
+Only file changed: client/src/pages/dashboard.tsx
