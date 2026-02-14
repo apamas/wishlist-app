@@ -6,7 +6,7 @@ export function BottomNav() {
   const { user, isLoading } = useAuth();
   const [location] = useLocation();
 
-  if (isLoading || !user) return null;
+  if (isLoading || !user || location === "/demo") return null;
 
   const isActive = (path: string) => {
     if (path === "/" || path === "/planner") {

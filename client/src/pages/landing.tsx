@@ -88,8 +88,8 @@ export default function Landing() {
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </Button>
-              <Button size="lg" variant="outline" asChild className="h-12 px-8 text-base" data-testid="button-learn-more">
-                <a href="#features">See Features</a>
+              <Button size="lg" variant="outline" asChild className="h-12 px-8 text-base" data-testid="button-try-demo">
+                <a href="/demo">Try Demo</a>
               </Button>
             </div>
 

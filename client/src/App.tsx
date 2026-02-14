@@ -14,6 +14,7 @@ import FriendWishlist from "@/pages/friend-wishlist";
 import Onboarding from "@/pages/onboarding";
 import Profile from "@/pages/profile";
 import Planner from "@/pages/planner";
+import Demo from "@/pages/demo";
 import { BottomNav } from "@/components/bottom-nav";
 
 function HomePage() {
@@ -45,6 +46,7 @@ function Router() {
       <Route path="/friends" component={Friends} />
       <Route path="/friends/:userId/wishlist" component={FriendWishlist} />
       <Route path="/shared/:token" component={SharedWishlist} />
+      <Route path="/demo" component={Demo} />
       <Route component={NotFound} />
     </Switch>
   );
