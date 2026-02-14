@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Calendar, Gift, ChevronRight, Sparkles, Star, Users } from "lucide-react";
+import { Calendar, Gift, ChevronRight, Sparkles, Star, Users, Share2, Settings } from "lucide-react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -111,10 +111,12 @@ function computeEvents(friends: FriendWithId[]): PlannerEvent[] {
   return events.sort((a, b) => a.daysUntil - b.daysUntil);
 }
 
-function EventCard({ event, index, onViewWishlist }: { event: PlannerEvent; index: number; onViewWishlist: () => void }) {
+function EventCard({ event, index, onAction, isOwnEvent = false }: { event: PlannerEvent; index: number; onAction: () => void; isOwnEvent?: boolean }) {
   const urgency = getUrgencyStyle(event.daysUntil);
-  const name = getUserDisplayName(event.friend);
-  const firstName = name.split(" ")[0];
+  const name = isOwnEvent ? "You" : getUserDisplayName(event.friend);
+  const firstName = isOwnEvent ? "Your" : name.split(" ")[0];
+  const ActionIcon = isOwnEvent ? Share2 : Gift;
+  const actionTitle = isOwnEvent ? "Share your wishlist" : `View ${name}'s wishlist`;
 
   return (
     <motion.div
@@ -144,8 +146,8 @@ function EventCard({ event, index, onViewWishlist }: { event: PlannerEvent; inde
             <Badge className={`text-xs px-2 py-0.5 rounded-full font-semibold ${urgency.badge}`}>
               {event.daysUntil === 0 ? "Today!" : urgency.label}
             </Badge>
-            <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={onViewWishlist} title={`View ${name}'s wishlist`}>
-              <Gift className="h-4 w-4" />
+            <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={onAction} title={actionTitle}>
+              <ActionIcon className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -153,9 +155,9 @@ function EventCard({ event, index, onViewWishlist }: { event: PlannerEvent; inde
         {event.daysUntil <= 3 && (
           <div className="mt-3 pt-3 border-t border-border/50">
             <motion.div whileTap={{ scale: 0.98 }}>
-            <Button size="sm" className="w-full gap-2 h-8" onClick={onViewWishlist}>
-              <Gift className="h-3.5 w-3.5" />
-              View {firstName}'s Wishlist
+            <Button size="sm" className="w-full gap-2 h-8" onClick={onAction}>
+              <ActionIcon className="h-3.5 w-3.5" />
+              {isOwnEvent ? "Share Your Wishlist" : `View ${firstName}'s Wishlist`}
               <ChevronRight className="h-3.5 w-3.5 ml-auto" />
             </Button>
             </motion.div>
@@ -176,6 +178,14 @@ export default function Planner() {
     enabled: !!user,
   });
 
+  const userAsFriend = useMemo<FriendWithId | null>(() => {
+    if (!user) return null;
+    return { ...user, friendshipId: 0 } as FriendWithId;
+  }, [user]);
+
+  const ownEvents = useMemo(() => userAsFriend ? computeEvents([userAsFriend]) : [], [userAsFriend]);
+  const hasOwnProfile = !!(user?.birthday || (user?.holidaysJson && JSON.parse(user.holidaysJson || "[]").length > 0));
+
   const events = useMemo(() => computeEvents(friends), [friends]);
   const upcomingEvents = events.filter(e => e.daysUntil <= 30);
   const laterEvents    = events.filter(e => e.daysUntil > 30);
@@ -193,6 +203,37 @@ export default function Planner() {
           </h1>
           <p className="text-muted-foreground text-sm mt-1">Upcoming moments to celebrate with friends</p>
         </div>
+
+        {!isLoading && !hasOwnProfile && (
+          <Card className="border-dashed mb-6" data-testid="card-own-profile-prompt">
+            <CardContent className="p-4 flex items-center gap-3 flex-wrap">
+              <div className="rounded-full bg-muted p-2 shrink-0">
+                <Settings className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <p className="text-sm text-muted-foreground flex-1 min-w-0">
+                Add your birthday and holidays in Settings so your events appear here.
+              </p>
+              <Button size="sm" variant="outline" onClick={() => setLocation("/profile")} data-testid="button-go-to-settings">
+                Settings
+                <ChevronRight className="h-3.5 w-3.5 ml-1" />
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {!isLoading && ownEvents.length > 0 && (
+          <section className="mb-6" data-testid="section-your-upcoming">
+            <div className="flex items-center gap-2 mb-3">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider">Your Upcoming</h2>
+            </div>
+            <div className="space-y-2.5">
+              {ownEvents.map((e, i) => (
+                <EventCard key={e.id} event={e} index={i} onAction={() => setLocation("/wishlist")} isOwnEvent />
+              ))}
+            </div>
+          </section>
+        )}
 
         {isLoading && (
           <div className="space-y-3">
@@ -252,7 +293,7 @@ export default function Planner() {
             </div>
             <div className="space-y-2.5">
               {upcomingEvents.map((e, i) => (
-                <EventCard key={e.id} event={e} index={i} onViewWishlist={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
+                <EventCard key={e.id} event={e} index={i} onAction={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
               ))}
             </div>
           </section>
@@ -266,7 +307,7 @@ export default function Planner() {
             </div>
             <div className="space-y-2.5">
               {laterEvents.map((e, i) => (
-                <EventCard key={e.id} event={e} index={i} onViewWishlist={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
+                <EventCard key={e.id} event={e} index={i} onAction={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
               ))}
             </div>
           </section>
