@@ -1,10 +1,11 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { useAuth } from "@/hooks/use-auth";
+import { AnimatePresence, motion } from "framer-motion";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
@@ -35,20 +36,39 @@ function HomePage() {
   return user ? <Planner /> : <Landing />;
 }
 
-function Router() {
+const pageTransition = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -4 },
+  transition: { duration: 0.28, ease: [0.2, 0.8, 0.2, 1] },
+};
+
+function AnimatedPage({ children }: { children: React.ReactNode }) {
   return (
-    <Switch>
-      <Route path="/" component={HomePage} />
-      <Route path="/planner" component={Planner} />
-      <Route path="/wishlist" component={Dashboard} />
-      <Route path="/onboarding" component={Onboarding} />
-      <Route path="/profile" component={Profile} />
-      <Route path="/friends" component={Friends} />
-      <Route path="/friends/:userId/wishlist" component={FriendWishlist} />
-      <Route path="/shared/:token" component={SharedWishlist} />
-      <Route path="/demo" component={Demo} />
-      <Route component={NotFound} />
-    </Switch>
+    <motion.div {...pageTransition}>
+      {children}
+    </motion.div>
+  );
+}
+
+function Router() {
+  const [location] = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Switch key={location}>
+        <Route path="/">{() => <AnimatedPage><HomePage /></AnimatedPage>}</Route>
+        <Route path="/planner">{() => <AnimatedPage><Planner /></AnimatedPage>}</Route>
+        <Route path="/wishlist">{() => <AnimatedPage><Dashboard /></AnimatedPage>}</Route>
+        <Route path="/onboarding">{() => <AnimatedPage><Onboarding /></AnimatedPage>}</Route>
+        <Route path="/profile">{() => <AnimatedPage><Profile /></AnimatedPage>}</Route>
+        <Route path="/friends">{() => <AnimatedPage><Friends /></AnimatedPage>}</Route>
+        <Route path="/friends/:userId/wishlist">{() => <AnimatedPage><FriendWishlist /></AnimatedPage>}</Route>
+        <Route path="/shared/:token">{() => <AnimatedPage><SharedWishlist /></AnimatedPage>}</Route>
+        <Route path="/demo">{() => <AnimatedPage><Demo /></AnimatedPage>}</Route>
+        <Route>{() => <AnimatedPage><NotFound /></AnimatedPage>}</Route>
+      </Switch>
+    </AnimatePresence>
   );
 }
 

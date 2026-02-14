@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 180ms;
+  --duration-medium: 280ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* LIGHT MODE - Token-based color system */
 :root {
   --button-outline: rgba(0,0,0, .10);
@@ -265,6 +278,9 @@
  * need to be distinguished from eachother visually.
  */
 @layer utilities {
+
+  .press { transition: transform var(--duration-fast) var(--ease-premium); }
+  .press:active { transform: scale(0.98); }
 
   /* Hide ugly search cancel button in Chrome until we can style it properly */
   input[type="search"]::-webkit-search-cancel-button {

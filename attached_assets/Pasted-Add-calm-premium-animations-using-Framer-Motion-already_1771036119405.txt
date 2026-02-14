@@ -1,0 +1,65 @@
+Add calm, premium animations using Framer Motion (already installed) and CSS transitions. Do NOT change any logic, routes, or data. Motion philosophy: subtle, warm, 0.98 scale press, small translateY only (max 12px), easing cubic-bezier(0.2, 0.8, 0.2, 1).
+
+STEP 1 — client/src/index.css
+Add motion tokens and reduced-motion support at the top of the file after the @tailwind lines:
+
+:root {
+  --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 180ms;
+  --duration-medium: 280ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+Also add these utility classes inside @layer utilities:
+.press { transition: transform var(--duration-fast) var(--ease-premium); }
+.press:active { transform: scale(0.98); }
+
+STEP 2 — client/src/App.tsx
+Import AnimatePresence and motion from "framer-motion" and useLocation from "wouter".
+Wrap the Router's Switch content in AnimatePresence mode="wait".
+Wrap each Route's rendered page in a motion.div with:
+  initial={{ opacity: 0, y: 8 }}
+  animate={{ opacity: 1, y: 0 }}
+  exit={{ opacity: 0, y: -4 }}
+  transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+
+STEP 3 — client/src/components/bottom-nav.tsx
+Import motion from "framer-motion".
+Change the active indicator div (className containing rounded-xl and bg-primary/10) to a motion.div with:
+  layout
+  transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
+Add the press CSS class to each Link element.
+When a nav item is active, animate the Icon with whileTap={{ scale: 0.9 }} using motion.div wrapper.
+
+STEP 4 — client/src/pages/planner.tsx
+Import motion from "framer-motion".
+In the EventCard component, change the outer Card wrapper to a motion.div with:
+  initial={{ opacity: 0, y: 10 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1], delay: index * 0.05 }}
+Pass index as a prop to EventCard and use it for the delay.
+Add whileTap={{ scale: 0.98 }} to the "View Wishlist" Button.
+
+STEP 5 — client/src/components/item-card.tsx
+Import motion from "framer-motion".
+Wrap the outer Card in a motion.div with:
+  initial={{ opacity: 0, y: 8 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+Add whileTap={{ scale: 0.98 }} to the "Mark as Purchased" button.
+Add whileTap={{ scale: 0.97 }} to the edit and delete icon buttons.
+
+STEP 6 — client/src/components/item-form.tsx (the Add Item modal/sheet)
+Import motion from "framer-motion".
+Find the DialogContent or Sheet component. Wrap its inner content in a motion.div with:
+  initial={{ opacity: 0, y: 12 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+
+After all changes verify the app builds with no errors. List every file changed.

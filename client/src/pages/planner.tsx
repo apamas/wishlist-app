@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Calendar, Gift, ChevronRight, Sparkles, Star, Users } from "lucide-react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
@@ -110,12 +111,17 @@ function computeEvents(friends: FriendWithId[]): PlannerEvent[] {
   return events.sort((a, b) => a.daysUntil - b.daysUntil);
 }
 
-function EventCard({ event, onViewWishlist }: { event: PlannerEvent; onViewWishlist: () => void }) {
+function EventCard({ event, index, onViewWishlist }: { event: PlannerEvent; index: number; onViewWishlist: () => void }) {
   const urgency = getUrgencyStyle(event.daysUntil);
   const name = getUserDisplayName(event.friend);
   const firstName = name.split(" ")[0];
 
   return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1], delay: index * 0.05 }}
+    >
     <Card className={`transition-all ${urgency.card}`}>
       <CardContent className="p-4">
         <div className="flex items-center gap-3">
@@ -146,15 +152,18 @@ function EventCard({ event, onViewWishlist }: { event: PlannerEvent; onViewWishl
 
         {event.daysUntil <= 3 && (
           <div className="mt-3 pt-3 border-t border-border/50">
+            <motion.div whileTap={{ scale: 0.98 }}>
             <Button size="sm" className="w-full gap-2 h-8" onClick={onViewWishlist}>
               <Gift className="h-3.5 w-3.5" />
               View {firstName}'s Wishlist
               <ChevronRight className="h-3.5 w-3.5 ml-auto" />
             </Button>
+            </motion.div>
           </div>
         )}
       </CardContent>
     </Card>
+    </motion.div>
   );
 }
 
@@ -242,8 +251,8 @@ export default function Planner() {
               <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider">Coming Up · Next 30 Days</h2>
             </div>
             <div className="space-y-2.5">
-              {upcomingEvents.map(e => (
-                <EventCard key={e.id} event={e} onViewWishlist={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
+              {upcomingEvents.map((e, i) => (
+                <EventCard key={e.id} event={e} index={i} onViewWishlist={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
               ))}
             </div>
           </section>
@@ -256,8 +265,8 @@ export default function Planner() {
               <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Later This Year</h2>
             </div>
             <div className="space-y-2.5">
-              {laterEvents.map(e => (
-                <EventCard key={e.id} event={e} onViewWishlist={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
+              {laterEvents.map((e, i) => (
+                <EventCard key={e.id} event={e} index={i} onViewWishlist={() => setLocation(`/friends/${e.friend.id}/wishlist`)} />
               ))}
             </div>
           </section>

@@ -1,5 +1,6 @@
 import { Calendar, Heart, Settings, Users } from "lucide-react";
 import { useLocation, Link } from "wouter";
+import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
 
 export function BottomNav() {
@@ -32,14 +33,26 @@ export function BottomNav() {
             <Link
               key={item.path}
               href={item.path}
-              className={`flex flex-col items-center justify-center gap-1 px-4 py-2 min-w-[64px] transition-colors ${
+              className={`press flex flex-col items-center justify-center gap-1 px-4 py-2 min-w-[64px] transition-colors ${
                 active ? "text-primary" : "text-muted-foreground hover:text-foreground"
               }`}
               data-testid={`bottom-nav-${item.label.toLowerCase()}`}
             >
-              <div className={`rounded-xl p-1.5 transition-colors ${active ? "bg-primary/10" : ""}`}>
-                <Icon className="h-5 w-5" />
-              </div>
+              {active ? (
+                <motion.div
+                  layout
+                  className="rounded-xl p-1.5 bg-primary/10"
+                  transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
+                >
+                  <motion.div whileTap={{ scale: 0.9 }}>
+                    <Icon className="h-5 w-5" />
+                  </motion.div>
+                </motion.div>
+              ) : (
+                <div className="rounded-xl p-1.5">
+                  <Icon className="h-5 w-5" />
+                </div>
+              )}
               <span className={`text-[10px] font-medium ${active ? "text-primary" : ""}`}>
                 {item.label}
               </span>

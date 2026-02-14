@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -126,6 +127,11 @@ export function ItemForm({ open, onOpenChange, onSubmit, item, isLoading }: Item
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+        >
         <DialogHeader>
           <DialogTitle>{item ? "Edit Item" : "Add New Item"}</DialogTitle>
           <DialogDescription>
@@ -263,6 +269,7 @@ export function ItemForm({ open, onOpenChange, onSubmit, item, isLoading }: Item
             </div>
           </form>
         </Form>
+        </motion.div>
       </DialogContent>
     </Dialog>
   );

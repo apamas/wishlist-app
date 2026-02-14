@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { ExternalLink, Pencil, Trash2, Gift, CheckCircle, ShoppingCart, Calendar, Copy } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -58,6 +59,11 @@ export function ItemCard({
   const canCopy = isOwner && otherWishlists.length > 0 && onCopyTo;
 
   return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+    >
     <Card className={`transition-opacity ${isPurchased && !isOwner ? "opacity-50" : ""}`} data-testid={`card-item-${item.id}`}>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-4">
@@ -107,6 +113,7 @@ export function ItemCard({
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
+              <motion.div whileTap={{ scale: 0.97 }}>
               <Button
                 variant="ghost"
                 size="icon"
@@ -116,8 +123,10 @@ export function ItemCard({
                 <Pencil className="h-4 w-4" />
                 <span className="sr-only">Edit</span>
               </Button>
+              </motion.div>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
+                  <motion.div whileTap={{ scale: 0.97 }}>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -127,6 +136,7 @@ export function ItemCard({
                     <Trash2 className="h-4 w-4" />
                     <span className="sr-only">Delete</span>
                   </Button>
+                  </motion.div>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
@@ -193,6 +203,7 @@ export function ItemCard({
 
       {!isOwner && !isPurchased && (
         <CardFooter className="pt-0">
+          <motion.div whileTap={{ scale: 0.98 }} className="w-full">
           <Button
             onClick={onPurchase}
             variant="outline"
@@ -202,8 +213,10 @@ export function ItemCard({
             <Gift className="h-4 w-4" />
             Mark as Purchased
           </Button>
+          </motion.div>
         </CardFooter>
       )}
     </Card>
+    </motion.div>
   );
 }
