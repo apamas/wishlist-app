@@ -6,9 +6,9 @@ export default {
   theme: {
     extend: {
       borderRadius: {
-        lg: ".5625rem", /* 9px */
-        md: ".375rem", /* 6px */
-        sm: ".1875rem", /* 3px */
+        lg: "1rem", /* 16px — cards */
+        md: "0.875rem", /* 14px — buttons, inputs */
+        sm: "0.75rem", /* 12px — badges, chips */
       },
       colors: {
         // Flat / base colors (regular buttons)

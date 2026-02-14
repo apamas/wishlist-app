@@ -1,0 +1,103 @@
+I want a UI-only redesign — do NOT change any API routes, database schema, auth, or business logic. Only edit styling files.
+
+FILES TO EDIT:
+1. client/src/index.css  — update CSS variable values only
+2. tailwind.config.ts    — update borderRadius values only
+
+DO NOT edit any .tsx component files. All color changes flow through CSS variables automatically.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 1 — index.css :root block
+Replace the existing :root variable values with these exact values:
+
+  --background: 40 24% 94%;
+  --foreground: 36 3% 35%;
+  --card: 0 0% 100%;
+  --card-foreground: 36 3% 35%;
+  --card-border: 40 20% 88%;
+  --border: 40 20% 88%;
+  --input: 40 20% 88%;
+  --primary: 152 15% 37%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 15% 90%;
+  --secondary-foreground: 36 3% 35%;
+  --muted: 40 15% 90%;
+  --muted-foreground: 36 3% 50%;
+  --accent: 152 10% 90%;
+  --accent-foreground: 152 15% 37%;
+  --ring: 152 15% 37%;
+  --focus: 152 15% 37%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 36 3% 35%;
+  --popover-border: 40 20% 88%;
+  --sidebar: 40 15% 90%;
+  --sidebar-foreground: 36 3% 35%;
+  --sidebar-border: 40 20% 88%;
+  --sidebar-primary: 152 15% 37%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 40 15% 90%;
+  --sidebar-accent-foreground: 36 3% 35%;
+  --sidebar-ring: 152 15% 37%;
+  --radius: 0.875rem;
+
+Also update in :root:
+  --elevate-1: rgba(0,0,0, 0.02);
+  --elevate-2: rgba(0,0,0, 0.05);
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 2 — index.css .dark block
+Replace the existing .dark variable values with these exact values:
+
+  --background: 156 7% 13%;
+  --foreground: 40 10% 83%;
+  --card: 156 6% 17%;
+  --card-foreground: 40 10% 83%;
+  --card-border: 156 6% 20%;
+  --border: 156 6% 20%;
+  --input: 156 6% 20%;
+  --primary: 154 11% 49%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 156 6% 20%;
+  --secondary-foreground: 40 10% 83%;
+  --muted: 156 6% 20%;
+  --muted-foreground: 40 5% 60%;
+  --accent: 154 8% 22%;
+  --accent-foreground: 154 11% 49%;
+  --ring: 154 11% 49%;
+  --focus: 154 11% 49%;
+  --popover: 156 6% 17%;
+  --popover-foreground: 40 10% 83%;
+  --popover-border: 156 6% 20%;
+  --sidebar: 156 6% 15%;
+  --sidebar-foreground: 40 10% 83%;
+  --sidebar-border: 156 6% 20%;
+  --sidebar-primary: 154 11% 49%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 156 6% 20%;
+  --sidebar-accent-foreground: 40 10% 83%;
+  --sidebar-ring: 154 11% 49%;
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 3 — tailwind.config.ts borderRadius
+Replace the existing borderRadius values with:
+
+  lg: "1rem",    /* 16px — cards */
+  md: "0.875rem", /* 14px — buttons, inputs */
+  sm: "0.75rem",  /* 12px — badges, chips */
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 4 — index.css @layer base
+Find the body rule and update line-height and letter-spacing for headings. Add these rules inside @layer base if not already present:
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    line-height: 1.25;
+  }
+  
+  body {
+    line-height: 1.65;
+  }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+After making all changes, verify the app builds without errors. Do not change any component .tsx files, page files, or API files.

@@ -7,51 +7,51 @@
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
+  --elevate-1: rgba(0,0,0, 0.02);
+  --elevate-2: rgba(0,0,0, 0.05);
 
   /* Core semantic tokens */
-  --bg: 60 4% 97%;
+  --bg: 40 24% 94%;
   --surface: 0 0% 100%;
-  --surface-2: 60 5% 94%;
-  --text: 0 0% 7%;
-  --text-muted: 0 0% 36%;
-  --focus: 221 83% 48%;
+  --surface-2: 40 15% 90%;
+  --text: 36 3% 35%;
+  --text-muted: 36 3% 50%;
+  --focus: 152 15% 37%;
 
   /* Map to existing Tailwind tokens */
-  --background: 60 4% 97%;
-  --foreground: 0 0% 7%;
-  --border: 50 7% 88%;
+  --background: 40 24% 94%;
+  --foreground: 36 3% 35%;
+  --border: 40 20% 88%;
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 7%;
-  --card-border: 50 7% 88%;
-  --sidebar: 60 5% 94%;
-  --sidebar-foreground: 0 0% 7%;
-  --sidebar-border: 50 7% 88%;
-  --sidebar-primary: 221 83% 48%;
+  --card-foreground: 36 3% 35%;
+  --card-border: 40 20% 88%;
+  --sidebar: 40 15% 90%;
+  --sidebar-foreground: 36 3% 35%;
+  --sidebar-border: 40 20% 88%;
+  --sidebar-primary: 152 15% 37%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 60 5% 94%;
-  --sidebar-accent-foreground: 0 0% 7%;
-  --sidebar-ring: 221 83% 48%;
+  --sidebar-accent: 40 15% 90%;
+  --sidebar-accent-foreground: 36 3% 35%;
+  --sidebar-ring: 152 15% 37%;
   --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 7%;
-  --popover-border: 50 7% 88%;
+  --popover-foreground: 36 3% 35%;
+  --popover-border: 40 20% 88%;
 
   /* Primary accent (use sparingly ~5-10%) */
-  --primary: 221 83% 48%;
+  --primary: 152 15% 37%;
   --primary-foreground: 0 0% 100%;
 
   /* Secondary/neutral */
-  --secondary: 60 5% 94%;
-  --secondary-foreground: 0 0% 7%;
+  --secondary: 40 15% 90%;
+  --secondary-foreground: 36 3% 35%;
 
   /* Muted states */
-  --muted: 60 5% 94%;
-  --muted-foreground: 0 0% 36%;
+  --muted: 40 15% 90%;
+  --muted-foreground: 36 3% 50%;
 
   /* Accent (maps to primary for consistency) */
-  --accent: 221 20% 94%;
-  --accent-foreground: 221 83% 48%;
+  --accent: 152 10% 90%;
+  --accent-foreground: 152 15% 37%;
 
   /* Semantic colors */
   --destructive: 0 74% 50%;
@@ -59,8 +59,8 @@
   --success: 142 72% 37%;
   --success-foreground: 0 0% 100%;
 
-  --input: 50 7% 88%;
-  --ring: 221 83% 48%;
+  --input: 40 20% 88%;
+  --ring: 152 15% 37%;
 
   /* Charts */
   --chart-1: 221 83% 48%;
@@ -75,7 +75,7 @@
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Spacing & radius */
-  --radius: .5rem;
+  --radius: 0.875rem;
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.03);
   --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.04);
   --shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.05);
@@ -106,56 +106,56 @@
   --elevate-2: rgba(255,255,255, .09);
 
   /* Core semantic tokens */
-  --bg: 222 40% 7%;
-  --surface: 222 41% 11%;
-  --surface-2: 222 47% 11%;
-  --text: 220 14% 96%;
-  --text-muted: 218 11% 65%;
-  --focus: 213 94% 68%;
+  --bg: 156 7% 13%;
+  --surface: 156 6% 17%;
+  --surface-2: 156 6% 20%;
+  --text: 40 10% 83%;
+  --text-muted: 40 5% 60%;
+  --focus: 154 11% 49%;
 
   /* Map to existing Tailwind tokens */
-  --background: 222 40% 7%;
-  --foreground: 220 14% 96%;
-  --border: 217 35% 21%;
-  --card: 222 41% 11%;
-  --card-foreground: 220 14% 96%;
-  --card-border: 217 35% 21%;
-  --sidebar: 222 47% 11%;
-  --sidebar-foreground: 220 14% 96%;
-  --sidebar-border: 217 35% 21%;
-  --sidebar-primary: 213 94% 68%;
-  --sidebar-primary-foreground: 222 40% 7%;
-  --sidebar-accent: 222 47% 15%;
-  --sidebar-accent-foreground: 220 14% 96%;
-  --sidebar-ring: 213 94% 68%;
-  --popover: 222 41% 11%;
-  --popover-foreground: 220 14% 96%;
-  --popover-border: 217 35% 21%;
+  --background: 156 7% 13%;
+  --foreground: 40 10% 83%;
+  --border: 156 6% 20%;
+  --card: 156 6% 17%;
+  --card-foreground: 40 10% 83%;
+  --card-border: 156 6% 20%;
+  --sidebar: 156 6% 15%;
+  --sidebar-foreground: 40 10% 83%;
+  --sidebar-border: 156 6% 20%;
+  --sidebar-primary: 154 11% 49%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 156 6% 20%;
+  --sidebar-accent-foreground: 40 10% 83%;
+  --sidebar-ring: 154 11% 49%;
+  --popover: 156 6% 17%;
+  --popover-foreground: 40 10% 83%;
+  --popover-border: 156 6% 20%;
 
   /* Primary accent (use sparingly ~5-10%) */
-  --primary: 213 94% 68%;
-  --primary-foreground: 222 40% 7%;
+  --primary: 154 11% 49%;
+  --primary-foreground: 0 0% 100%;
 
   /* Secondary/neutral */
-  --secondary: 222 47% 15%;
-  --secondary-foreground: 220 14% 96%;
+  --secondary: 156 6% 20%;
+  --secondary-foreground: 40 10% 83%;
 
   /* Muted states */
-  --muted: 222 47% 15%;
-  --muted-foreground: 218 11% 65%;
+  --muted: 156 6% 20%;
+  --muted-foreground: 40 5% 60%;
 
   /* Accent (maps to primary for consistency) */
-  --accent: 213 30% 18%;
-  --accent-foreground: 213 94% 68%;
+  --accent: 154 8% 22%;
+  --accent-foreground: 154 11% 49%;
 
   /* Semantic colors */
   --destructive: 0 91% 71%;
-  --destructive-foreground: 222 40% 7%;
+  --destructive-foreground: 156 7% 13%;
   --success: 142 71% 45%;
-  --success-foreground: 222 40% 7%;
+  --success-foreground: 156 7% 13%;
 
-  --input: 217 35% 21%;
-  --ring: 213 94% 68%;
+  --input: 156 6% 20%;
+  --ring: 154 11% 49%;
 
   /* Charts */
   --chart-1: 213 94% 68%;
@@ -193,14 +193,14 @@
     @apply font-sans antialiased bg-background text-foreground;
     font-weight: 400;
     font-size: 16px;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Poppins', sans-serif;
     font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    letter-spacing: 0.015em;
+    line-height: 1.25;
   }
 
   h1 {
