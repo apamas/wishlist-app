@@ -1,0 +1,156 @@
+Add a hand-drawn animated logo to the landing page and login experience. 
+
+STEP 1 — client/index.html
+Add this Google Font link inside <head> before existing links:
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+
+STEP 2 — Create client/src/components/wishlist-brand.tsx
+
+This component renders the WishList brand mark: a small gift icon SVG above the word "WishList" in Dancing Script. It has an optional animated prop that triggers the draw-on animation.
+
+import { useEffect, useRef } from "react";
+
+interface WishlistBrandProps {
+  animated?: boolean;
+  className?: string;
+}
+
+export function WishlistBrand({ animated = false, className = "" }: WishlistBrandProps) {
+  const clipRef = useRef<SVGRectElement>(null);
+  const iconClipRef = useRef<SVGRectElement>(null);
+
+  useEffect(() => {
+    if (!animated) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Animate gift icon first (0 → 300ms)
+    const iconEl = iconClipRef.current;
+    if (iconEl) {
+      if (prefersReduced) {
+        iconEl.setAttribute("width", "60");
+      } else {
+        iconEl.setAttribute("width", "0");
+        let start: number | null = null;
+        const duration = 400;
+        const ease = (t: number) => 1 - Math.pow(1 - t, 2);
+        function iconFrame(ts: number) {
+          if (!start) start = ts;
+          const progress = Math.min((ts - start) / duration, 1);
+          iconEl!.setAttribute("width", String(ease(progress) * 60));
+          if (progress < 1) requestAnimationFrame(iconFrame);
+        }
+        requestAnimationFrame(iconFrame);
+      }
+    }
+
+    // Animate text after 300ms delay (300 → 1500ms)
+    const textEl = clipRef.current;
+    if (textEl) {
+      if (prefersReduced) {
+        textEl.setAttribute("width", "220");
+        return;
+      }
+      textEl.setAttribute("width", "0");
+      const delay = 300;
+      const duration = 1200;
+      const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+      let start: number | null = null;
+      function textFrame(ts: number) {
+        if (!start) start = ts - 0;
+        const elapsed = ts - start;
+        if (elapsed < delay) { requestAnimationFrame(textFrame); return; }
+        const progress = Math.min((elapsed - delay) / duration, 1);
+        textEl!.setAttribute("width", String(ease(progress) * 220));
+        if (progress < 1) requestAnimationFrame(textFrame);
+      }
+      requestAnimationFrame(textFrame);
+    }
+  }, [animated]);
+
+  return (
+    <div className={`flex flex-col items-center gap-2 ${className}`}>
+      {/* Gift icon SVG */}
+      <svg width="60" height="60" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+        <defs>
+          <clipPath id="wl-icon-clip">
+            <rect ref={iconClipRef} x="0" y="0" width={animated ? "0" : "60"} height="60" />
+          </clipPath>
+        </defs>
+        <g clipPath="url(#wl-icon-clip)" stroke="#4F6B5E" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {/* Box body */}
+          <rect x="10" y="28" width="40" height="24" rx="2" />
+          {/* Lid */}
+          <rect x="8" y="20" width="44" height="8" rx="1.5" />
+          {/* Bow left */}
+          <path d="M30 20 C28 13 18 12 19 16 C20 19 27 19.5 30 20" />
+          {/* Bow right */}
+          <path d="M30 20 C32 13 42 12 41 16 C40 19 33 19.5 30 20" />
+          {/* Ribbon vertical */}
+          <line x1="30" y1="20" x2="30" y2="52" />
+          {/* Ribbon horizontal */}
+          <line x1="8" y1="28" x2="52" y2="28" />
+        </g>
+      </svg>
+
+      {/* Wordmark SVG */}
+      <svg width="220" height="70" viewBox="0 0 220 70" fill="none" aria-label="WishList">
+        <defs>
+          <clipPath id="wl-text-clip">
+            <rect ref={clipRef} x="0" y="0" width={animated ? "0" : "220"} height="70" />
+          </clipPath>
+        </defs>
+        <g clipPath="url(#wl-text-clip)">
+          <text
+            x="110"
+            y="54"
+            textAnchor="middle"
+            fontFamily="'Dancing Script', cursive"
+            fontWeight="700"
+            fontSize="52"
+            fill="#4F6B5E"
+          >
+            WishList
+          </text>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+STEP 3 — client/src/pages/landing.tsx
+
+Import WishlistBrand from "@/components/wishlist-brand"
+
+In the landing page header, replace the current logo area (WishlistWordmark or WishlistLogo + any span) with:
+  <WishlistBrand className="scale-50 origin-left -my-3" />
+
+In the hero section, replace the pill badge ("Thoughtful gifting, reimagined") and the h1 tag with:
+  <div className="flex justify-center mb-8">
+    <WishlistBrand animated={true} />
+  </div>
+  <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl mb-6 leading-[1.15]">
+    The app that <span className="text-primary">actually makes gifting easy</span>
+  </h1>
+
+In the footer, replace current logo with:
+  <WishlistBrand className="scale-50 origin-left -my-3" />
+
+STEP 4 — client/src/components/header.tsx
+
+Import WishlistBrand from "@/components/wishlist-brand"
+Replace the current logo (WishlistWordmark or WishlistLogo + span) with:
+  <WishlistBrand className="scale-[0.38] origin-left -my-4" />
+
+Remove any WishlistWordmark or WishlistLogo imports from header.tsx if no longer used.
+
+STEP 5 — client/src/pages/landing.tsx (login trigger)
+Find the "Get Started Free" Button / <a href="/api/login"> and wrap the entire hero brand section in a state-driven way so animated={true} only fires once on mount. The useEffect + animated prop already handles this correctly — no changes needed.
+
+FILES CHANGED:
+- client/index.html
+- client/src/components/wishlist-brand.tsx (new)
+- client/src/components/header.tsx
+- client/src/pages/landing.tsx
+
+No logic, routing, data, or additional dependency changes beyond the Google Font link.
+Verify the app builds with no TypeScript errors.
