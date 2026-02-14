@@ -1,5 +1,5 @@
-import { Gift, Leaf, Users, Shield, ArrowRight, Calendar, Star, Sparkles, Check } from "lucide-react";
-import { WishlistLogo } from "@/components/wishlist-logo";
+import { Gift, Leaf, Users, Shield, ArrowRight, Calendar, Star, Check } from "lucide-react";
+import { WishlistWordmark } from "@/components/wishlist-wordmark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -49,12 +49,7 @@ export default function Landing() {
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4 md:px-8">
-          <div className="flex items-center gap-2">
-            <div className="rounded-lg bg-primary/10 p-1.5">
-              <WishlistLogo className="h-5 w-5 text-primary" />
-            </div>
-            <span className="text-xl font-bold tracking-tight">Wishlist</span>
-          </div>
+          <WishlistWordmark size="sm" className="text-primary" />
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button asChild data-testid="button-login-header">
@@ -68,9 +63,8 @@ export default function Landing() {
         {/* Hero */}
         <section className="container px-4 py-16 md:py-28 md:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary mb-6">
-              <Sparkles className="h-3.5 w-3.5" />
-              Thoughtful gifting, reimagined
+            <div className="flex justify-center mb-6">
+              <WishlistWordmark size="lg" className="text-primary" />
             </div>
 
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl mb-6 leading-[1.15]">
@@ -217,10 +211,7 @@ export default function Landing() {
       <footer className="border-t py-8">
         <div className="container px-4 md:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <WishlistLogo className="h-5 w-5 text-primary" />
-              <span className="font-bold">Wishlist</span>
-            </div>
+            <WishlistWordmark size="sm" className="text-primary" />
             <p className="text-sm text-muted-foreground">Making gift-giving more thoughtful and sustainable.</p>
           </div>
         </div>

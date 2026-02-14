@@ -18,6 +18,7 @@ import Planner from "@/pages/planner";
 import Demo from "@/pages/demo";
 import Groups from "@/pages/groups";
 import { BottomNav } from "@/components/bottom-nav";
+import { SplashScreen } from "@/components/splash-screen";
 
 function HomePage() {
   const { user, isLoading } = useAuth();
@@ -78,6 +79,7 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <SplashScreen />
       <ThemeProvider defaultTheme="system" storageKey="wishlist-theme">
         <TooltipProvider>
           <Toaster />

@@ -1,0 +1,192 @@
+Create a WishList wordmark component with a draw animation. Three files to create/edit:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 1 — Create client/src/components/wishlist-wordmark.tsx
+
+This is an SVG wordmark: "Wish" in italic light weight + "List" in bold weight, same Poppins font already in the app.
+
+import { useEffect, useRef } from "react";
+
+interface WishlistWordmarkProps {
+  className?: string;
+  size?: "sm" | "md" | "lg";
+}
+
+const sizes = {
+  sm: { width: 90,  height: 28, wishSize: 17, listSize: 17, listX: 48 },
+  md: { width: 130, height: 40, wishSize: 24, listSize: 24, listX: 69 },
+  lg: { width: 220, height: 68, wishSize: 40, listSize: 40, listX: 116 },
+};
+
+export function WishlistWordmark({ className = "", size = "md" }: WishlistWordmarkProps) {
+  const clipRef = useRef<SVGRectElement>(null);
+  const { width, height, wishSize, listSize, listX } = sizes[size];
+
+  useEffect(() => {
+    const el = clipRef.current;
+    if (!el) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      el.setAttribute("width", String(width));
+      return;
+    }
+    // Animate clip rect width from 0 to full width
+    el.setAttribute("width", "0");
+    let start: number | null = null;
+    const duration = 600;
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3); // ease-out cubic
+    function frame(ts: number) {
+      if (!start) start = ts;
+      const progress = Math.min((ts - start) / duration, 1);
+      el!.setAttribute("width", String(ease(progress) * width));
+      if (progress < 1) requestAnimationFrame(frame);
+    }
+    const raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [width]);
+
+  const clipId = `wl-clip-${size}`;
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      fill="none"
+      className={className}
+      aria-label="WishList"
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <rect ref={clipRef} x="0" y="0" width={width} height={height} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        {/* "Wish" — italic, light */}
+        <text
+          x="0"
+          y={height * 0.78}
+          fontFamily="'Poppins', sans-serif"
+          fontWeight="300"
+          fontStyle="italic"
+          fontSize={wishSize}
+          fill="currentColor"
+          opacity="0.9"
+        >
+          Wish
+        </text>
+        {/* "List" — bold, upright */}
+        <text
+          x={listX}
+          y={height * 0.78}
+          fontFamily="'Poppins', sans-serif"
+          fontWeight="700"
+          fontStyle="normal"
+          fontSize={listSize}
+          fill="currentColor"
+        >
+          List
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 2 — Create client/src/components/splash-screen.tsx
+
+Shows full-screen on first visit (once per session using sessionStorage), fades out after 1.4s.
+
+import { useEffect, useState } from "react";
+import { WishlistWordmark } from "./wishlist-wordmark";
+
+export function SplashScreen() {
+  const [visible, setVisible] = useState(false);
+  const [fading, setFading] = useState(false);
+
+  useEffect(() => {
+    if (sessionStorage.getItem("wl-splash-shown")) return;
+    sessionStorage.setItem("wl-splash-shown", "1");
+    setVisible(true);
+    const fadeTimer = setTimeout(() => setFading(true), 1400);
+    const hideTimer = setTimeout(() => setVisible(false), 1800);
+    return () => { clearTimeout(fadeTimer); clearTimeout(hideTimer); };
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-background"
+      style={{
+        transition: "opacity 400ms cubic-bezier(0.2,0.8,0.2,1)",
+        opacity: fading ? 0 : 1,
+        pointerEvents: fading ? "none" : "auto",
+      }}
+    >
+      <div className="flex flex-col items-center gap-3">
+        <WishlistWordmark size="lg" className="text-primary" />
+        <p
+          className="text-sm text-muted-foreground"
+          style={{
+            opacity: fading ? 0 : 1,
+            transition: "opacity 300ms ease 400ms",
+          }}
+        >
+          Thoughtful gifting
+        </p>
+      </div>
+    </div>
+  );
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 3 — client/src/App.tsx
+
+Import SplashScreen from "@/components/splash-screen"
+Add <SplashScreen /> as the very first child inside the App() return, before QueryClientProvider or as first child inside it:
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SplashScreen />
+      <ThemeProvider ...>
+        ...rest unchanged...
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 4 — client/src/components/header.tsx
+
+Import WishlistWordmark from "@/components/wishlist-wordmark"
+Replace the current logo area (the div with rounded-lg bg-primary/10 containing WishlistLogo + the "Wishlist" span) with:
+
+<WishlistWordmark size="sm" className="text-primary" />
+
+Remove WishlistLogo import if no longer used in header.tsx.
+Remove the hidden sm:inline span with "Wishlist" text — the wordmark replaces it.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 5 — client/src/pages/landing.tsx
+
+Import WishlistWordmark from "@/components/wishlist-wordmark"
+In the header section, replace the logo div (rounded-lg bg-primary/10 + WishlistLogo) with:
+  <WishlistWordmark size="sm" className="text-primary" />
+
+In the hero section, find the h1 tag and add ABOVE it (before the pill badge):
+  <div className="flex justify-center mb-6">
+    <WishlistWordmark size="lg" className="text-primary" />
+  </div>
+
+Remove the pill badge div ("Thoughtful gifting, reimagined") since the wordmark takes that role.
+
+In the footer, replace the Gift icon + "Wishlist" span with:
+  <WishlistWordmark size="sm" className="text-primary" />
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FILES CHANGED:
+- client/src/components/wishlist-wordmark.tsx (new)
+- client/src/components/splash-screen.tsx (new)
+- client/src/App.tsx
+- client/src/components/header.tsx
+- client/src/pages/landing.tsx
+
+No logic, routing, data, or dependency changes. Verify app builds with no errors.
