@@ -2,10 +2,11 @@ import { useEffect, useRef } from "react";
 
 interface WishlistBrandProps {
   animated?: boolean;
+  textOnly?: boolean;
   className?: string;
 }
 
-export function WishlistBrand({ animated = false, className = "" }: WishlistBrandProps) {
+export function WishlistBrand({ animated = false, textOnly = false, className = "" }: WishlistBrandProps) {
   const clipRef = useRef<SVGRectElement>(null);
   const iconClipRef = useRef<SVGRectElement>(null);
 
@@ -57,21 +58,23 @@ export function WishlistBrand({ animated = false, className = "" }: WishlistBran
 
   return (
     <div className={`flex flex-col items-center gap-2 ${className}`}>
-      <svg width="60" height="60" viewBox="0 0 60 60" fill="none" aria-hidden="true">
-        <defs>
-          <clipPath id="wl-icon-clip">
-            <rect ref={iconClipRef} x="0" y="0" width={animated ? "0" : "60"} height="60" />
-          </clipPath>
-        </defs>
-        <g clipPath="url(#wl-icon-clip)" stroke="#4F6B5E" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="10" y="28" width="40" height="24" rx="2" />
-          <rect x="8" y="20" width="44" height="8" rx="1.5" />
-          <path d="M30 20 C28 13 18 12 19 16 C20 19 27 19.5 30 20" />
-          <path d="M30 20 C32 13 42 12 41 16 C40 19 33 19.5 30 20" />
-          <line x1="30" y1="20" x2="30" y2="52" />
-          <line x1="8" y1="28" x2="52" y2="28" />
-        </g>
-      </svg>
+      {!textOnly && (
+        <svg width="60" height="60" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+          <defs>
+            <clipPath id="wl-icon-clip">
+              <rect ref={iconClipRef} x="0" y="0" width={animated ? "0" : "60"} height="60" />
+            </clipPath>
+          </defs>
+          <g clipPath="url(#wl-icon-clip)" stroke="#4F6B5E" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="10" y="28" width="40" height="24" rx="2" />
+            <rect x="8" y="20" width="44" height="8" rx="1.5" />
+            <path d="M30 20 C28 13 18 12 19 16 C20 19 27 19.5 30 20" />
+            <path d="M30 20 C32 13 42 12 41 16 C40 19 33 19.5 30 20" />
+            <line x1="30" y1="20" x2="30" y2="52" />
+            <line x1="8" y1="28" x2="52" y2="28" />
+          </g>
+        </svg>
+      )}
 
       <svg width="220" height="70" viewBox="0 0 220 70" fill="none" aria-label="WishList">
         <defs>
