@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
+import { QueryError } from "@/components/query-error";
 import type { User } from "@shared/schema";
 
 interface FriendWithId extends User {
@@ -173,7 +174,7 @@ export default function Planner() {
   const { user, isLoading: authLoading } = useAuth();
   const [, setLocation] = useLocation();
 
-  const { data: friends = [], isLoading: friendsLoading } = useQuery<FriendWithId[]>({
+  const { data: friends = [], isLoading: friendsLoading, isError: friendsError, refetch: refetchFriends } = useQuery<FriendWithId[]>({
     queryKey: ["/api/friends"],
     enabled: !!user,
   });
@@ -235,7 +236,7 @@ export default function Planner() {
           </section>
         )}
 
-        {isLoading && (
+        {isLoading && !friendsError && (
           <div className="space-y-3">
             {[1,2,3].map(i => (
               <Card key={i}><CardContent className="p-4">
@@ -252,7 +253,11 @@ export default function Planner() {
           </div>
         )}
 
-        {!isLoading && friends.length === 0 && (
+        {friendsError && (
+          <QueryError message="Couldn't load your planner" onRetry={() => refetchFriends()} />
+        )}
+
+        {!isLoading && !friendsError && friends.length === 0 && (
           <Card className="border-dashed">
             <CardContent className="py-14 text-center">
               <div className="rounded-full bg-muted p-4 w-fit mx-auto mb-4">
@@ -270,7 +275,7 @@ export default function Planner() {
           </Card>
         )}
 
-        {!isLoading && friends.length > 0 && events.length === 0 && (
+        {!isLoading && !friendsError && friends.length > 0 && events.length === 0 && (
           <Card className="border-dashed">
             <CardContent className="py-14 text-center">
               <div className="rounded-full bg-muted p-4 w-fit mx-auto mb-4">

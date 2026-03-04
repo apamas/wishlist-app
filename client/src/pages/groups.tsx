@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { QueryError } from "@/components/query-error";
 import { useRoute } from "wouter";
 import type { GiftGroup, GroupItem, User } from "@shared/schema";
 
@@ -76,7 +77,7 @@ export default function Groups() {
 }
 
 function GroupsHome({ onNavigate }: { onNavigate: (s: Screen, id?: number) => void }) {
-  const { data: groups = [], isLoading } = useQuery<GroupWithCount[]>({ queryKey: ["/api/groups"] });
+  const { data: groups = [], isLoading, isError, refetch } = useQuery<GroupWithCount[]>({ queryKey: ["/api/groups"] });
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>
@@ -124,7 +125,7 @@ function GroupsHome({ onNavigate }: { onNavigate: (s: Screen, id?: number) => vo
         <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider">Your Groups</h2>
       </div>
 
-      {isLoading && (
+      {isLoading && !isError && (
         <div className="space-y-3">
           {[1, 2].map(i => (
             <Card key={i}><CardContent className="p-4"><div className="flex items-center gap-3"><Skeleton className="h-10 w-10 rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-32" /><Skeleton className="h-3 w-20" /></div></div></CardContent></Card>
@@ -132,7 +133,11 @@ function GroupsHome({ onNavigate }: { onNavigate: (s: Screen, id?: number) => vo
         </div>
       )}
 
-      {!isLoading && groups.length === 0 && (
+      {isError && (
+        <QueryError message="Couldn't load groups" onRetry={() => refetch()} />
+      )}
+
+      {!isLoading && !isError && groups.length === 0 && (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center">
             <div className="rounded-full bg-muted p-4 w-fit mx-auto mb-4">
@@ -288,7 +293,7 @@ function GroupDetailScreen({ groupId, onNavigate, userId }: { groupId: number; o
   const [newItemLink, setNewItemLink] = useState("");
   const [newItemNotes, setNewItemNotes] = useState("");
 
-  const { data: group, isLoading: groupLoading } = useQuery<GroupDetail>({ queryKey: ["/api/groups", groupId] });
+  const { data: group, isLoading: groupLoading, isError: groupError, refetch: refetchGroup } = useQuery<GroupDetail>({ queryKey: ["/api/groups", groupId] });
   const { data: myItems = [], isLoading: itemsLoading } = useQuery<GroupItem[]>({ queryKey: ["/api/groups", groupId, "items", userId] });
 
   const isOwner = group?.ownerId === userId;
@@ -348,7 +353,29 @@ function GroupDetailScreen({ groupId, onNavigate, userId }: { groupId: number; o
     );
   }
 
-  if (!group) return <p className="text-muted-foreground">Group not found.</p>;
+  if (groupError) {
+    return (
+      <div className="space-y-4">
+        <Button variant="ghost" onClick={() => onNavigate("home")} className="gap-2" data-testid="button-back-from-error">
+          <ArrowLeft className="h-4 w-4" /> Back
+        </Button>
+        <QueryError message="Couldn't load group" onRetry={() => refetchGroup()} />
+      </div>
+    );
+  }
+
+  if (!groupLoading && !group) {
+    return (
+      <div className="space-y-4">
+        <Button variant="ghost" onClick={() => onNavigate("home")} className="gap-2" data-testid="button-back-from-not-found">
+          <ArrowLeft className="h-4 w-4" /> Back
+        </Button>
+        <QueryError message="This group may have been deleted" />
+      </div>
+    );
+  }
+
+  if (!group) return null;
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>

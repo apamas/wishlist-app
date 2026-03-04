@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/auth-utils";
 import { useLocation } from "wouter";
+import { QueryError } from "@/components/query-error";
 import type { User, Friendship } from "@shared/schema";
 
 interface FriendWithId extends User {
@@ -29,12 +30,12 @@ export default function Friends() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
 
-  const { data: friends = [], isLoading: friendsLoading } = useQuery<FriendWithId[]>({
+  const { data: friends = [], isLoading: friendsLoading, isError: friendsError, refetch: refetchFriends } = useQuery<FriendWithId[]>({
     queryKey: ["/api/friends"],
     enabled: !!user,
   });
 
-  const { data: pendingRequests = [], isLoading: requestsLoading } = useQuery<FriendRequest[]>({
+  const { data: pendingRequests = [], isLoading: requestsLoading, isError: requestsError, refetch: refetchRequests } = useQuery<FriendRequest[]>({
     queryKey: ["/api/friends/requests"],
     enabled: !!user,
   });
@@ -283,11 +284,14 @@ export default function Friends() {
               <CardDescription>View your friends' wishlists</CardDescription>
             </CardHeader>
             <CardContent>
-              {friendsLoading && (
+              {friendsLoading && !friendsError && (
                 <div className="space-y-2">
                   <Skeleton className="h-16 w-full" />
                   <Skeleton className="h-16 w-full" />
                 </div>
+              )}
+              {friendsError && (
+                <QueryError message="Failed to load friends" onRetry={() => refetchFriends()} compact />
               )}
               {!friendsLoading && friends.length === 0 && (
                 <div className="text-center py-8">

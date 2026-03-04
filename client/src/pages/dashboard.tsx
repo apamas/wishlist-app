@@ -50,6 +50,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/auth-utils";
+import { QueryError } from "@/components/query-error";
 import type { Wishlist, Item, InsertItem, WishlistType } from "@shared/schema";
 import { wishlistTypeLabels } from "@shared/schema";
 
@@ -90,12 +91,12 @@ export default function Dashboard() {
     }
   }, [authLoading, user, toast]);
 
-  const { data: wishlists, isLoading: wishlistsLoading } = useQuery<Wishlist[]>({
+  const { data: wishlists, isLoading: wishlistsLoading, isError: wishlistsError, refetch: refetchWishlists } = useQuery<Wishlist[]>({
     queryKey: ["/api/wishlists"],
     enabled: !!user,
   });
 
-  const { data: selectedWishlist, isLoading: wishlistLoading, error: wishlistError } = useQuery<WishlistWithItems>({
+  const { data: selectedWishlist, isLoading: wishlistLoading, error: wishlistError, refetch: refetchWishlist } = useQuery<WishlistWithItems>({
     queryKey: ["/api/wishlists", selectedWishlistId],
     queryFn: async () => {
       const res = await fetch(`/api/wishlists/${selectedWishlistId}`, { credentials: "include" });
@@ -313,11 +314,7 @@ export default function Dashboard() {
               <ArrowLeft className="h-4 w-4" />
               Back to Wishlists
             </Button>
-            <Card>
-              <CardContent className="py-12 text-center">
-                <p className="text-destructive">Failed to load wishlist. Please try again.</p>
-              </CardContent>
-            </Card>
+            <QueryError message="Couldn't load this wishlist" onRetry={() => refetchWishlist()} />
           </main>
         </div>
       );
@@ -505,7 +502,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {wishlistsLoading && (
+        {wishlistsLoading && !wishlistsError && (
           <div className="grid gap-4 md:grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
               <Card key={i}>
@@ -518,7 +515,11 @@ export default function Dashboard() {
           </div>
         )}
 
-        {!wishlistsLoading && wishlists?.length === 0 && (
+        {wishlistsError && (
+          <QueryError message="Couldn't load wishlists" onRetry={() => refetchWishlists()} />
+        )}
+
+        {!wishlistsLoading && !wishlistsError && wishlists?.length === 0 && (
           <Card className="border-dashed">
             <CardContent className="py-12 text-center">
               <div className="rounded-full bg-muted p-4 w-fit mx-auto mb-4">
