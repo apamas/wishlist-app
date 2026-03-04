@@ -344,7 +344,7 @@ export default function Planner() {
           <div className="mt-8" data-testid="section-import-events">
             <div className="flex items-center gap-2 mb-3">
               <CalendarPlus className="h-4 w-4 text-muted-foreground" />
-              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">Import events automatically</h2>
+              <h2 className="text-xs font-semibold text-muted-foreground tracking-wider">Import events automatically (coming soon)</h2>
             </div>
             <p className="text-xs text-muted-foreground mb-3">Connect from:</p>
             <div className="flex gap-2 flex-wrap">
