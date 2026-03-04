@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Calendar, Gift, ChevronRight, Sparkles, Star, Users, Share2, Cake, Heart, Sun, Moon, Egg, Flower2, TreePine, Flame, type LucideIcon } from "lucide-react";
+import { Calendar, Gift, ChevronRight, Sparkles, Star, Users, Share2, Cake, Heart, Sun, Moon, Egg, Flower2, TreePine, Flame, CalendarPlus, Contact, type LucideIcon } from "lucide-react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { QueryError } from "@/components/query-error";
 import type { User } from "@shared/schema";
@@ -195,6 +196,7 @@ function EventCard({ event, index, onAction, isOwnEvent = false }: { event: Plan
 
 export default function Planner() {
   const { user, isLoading: authLoading } = useAuth();
+  const { toast } = useToast();
   const [, setLocation] = useLocation();
 
   const { data: friends = [], isLoading: friendsLoading, isError: friendsError, refetch: refetchFriends } = useQuery<FriendWithId[]>({
@@ -339,6 +341,44 @@ export default function Planner() {
               ))}
             </div>
           </section>
+        )}
+        {!isLoading && (
+          <Card className="mt-8" data-testid="card-import-events">
+            <CardContent className="p-5">
+              <div className="flex items-start gap-3">
+                <div className="rounded-full bg-primary/10 p-2.5 flex-shrink-0">
+                  <CalendarPlus className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-sm font-semibold mb-1">Import events automatically</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+                    Connect your calendar to automatically add birthdays, holidays, and important events. You can also import birthdays from your contacts.
+                  </p>
+                  <div className="flex gap-2 flex-wrap">
+                    <Button
+                      size="sm"
+                      className="gap-1.5"
+                      onClick={() => toast({ title: "Coming soon", description: "Calendar integrations coming soon." })}
+                      data-testid="button-connect-calendar"
+                    >
+                      <Calendar className="h-3.5 w-3.5" />
+                      Connect Calendar
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="gap-1.5"
+                      onClick={() => toast({ title: "Coming soon", description: "Contact import coming soon." })}
+                      data-testid="button-add-contacts"
+                    >
+                      <Contact className="h-3.5 w-3.5" />
+                      Add from Contacts
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         )}
       </main>
     </div>
