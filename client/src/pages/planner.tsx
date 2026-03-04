@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Calendar, Gift, ChevronRight, Sparkles, Star, Users, Share2, Settings } from "lucide-react";
+import { Calendar, Gift, ChevronRight, Sparkles, Star, Users, Share2, Cake, Heart, Sun, Moon, Egg, Flower2, TreePine, Flame, type LucideIcon } from "lucide-react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,26 +17,41 @@ interface FriendWithId extends User {
   friendshipId: number;
 }
 
-const HOLIDAY_DATES: Record<string, { month: number; day: number; name: string; emoji: string }> = {
-  "new-year":         { month: 0,  day: 1,  name: "New Year's Day",   emoji: "🎆" },
-  "valentines":       { month: 1,  day: 14, name: "Valentine's Day",  emoji: "💝" },
-  "lunar-new-year":   { month: 1,  day: 17, name: "Lunar New Year",   emoji: "🧧" },
-  "easter":           { month: 3,  day: 5,  name: "Easter",           emoji: "🐣" },
-  "mothers-day":      { month: 4,  day: 10, name: "Mother's Day",     emoji: "💐" },
-  "fathers-day":      { month: 5,  day: 21, name: "Father's Day",     emoji: "👔" },
-  "eid":              { month: 2,  day: 31, name: "Eid",              emoji: "🌙" },
-  "thanksgiving":     { month: 10, day: 27, name: "Thanksgiving",     emoji: "🦃" },
-  "diwali":           { month: 9,  day: 20, name: "Diwali",           emoji: "🪔" },
-  "hanukkah":         { month: 11, day: 14, name: "Hanukkah",         emoji: "🕎" },
-  "christmas":        { month: 11, day: 25, name: "Christmas",        emoji: "🎄" },
-  "kwanzaa":          { month: 11, day: 26, name: "Kwanzaa",          emoji: "🕯️" },
+const HOLIDAY_ICON_MAP: Record<string, LucideIcon> = {
+  "new-year": Sun,
+  "valentines": Heart,
+  "lunar-new-year": Moon,
+  "easter": Egg,
+  "mothers-day": Flower2,
+  "fathers-day": Gift,
+  "eid": Moon,
+  "thanksgiving": Gift,
+  "diwali": Flame,
+  "hanukkah": Flame,
+  "christmas": TreePine,
+  "kwanzaa": Flame,
+};
+
+const HOLIDAY_DATES: Record<string, { month: number; day: number; name: string; iconKey: string }> = {
+  "new-year":         { month: 0,  day: 1,  name: "New Year's Day",   iconKey: "new-year" },
+  "valentines":       { month: 1,  day: 14, name: "Valentine's Day",  iconKey: "valentines" },
+  "lunar-new-year":   { month: 1,  day: 17, name: "Lunar New Year",   iconKey: "lunar-new-year" },
+  "easter":           { month: 3,  day: 5,  name: "Easter",           iconKey: "easter" },
+  "mothers-day":      { month: 4,  day: 10, name: "Mother's Day",     iconKey: "mothers-day" },
+  "fathers-day":      { month: 5,  day: 21, name: "Father's Day",     iconKey: "fathers-day" },
+  "eid":              { month: 2,  day: 31, name: "Eid",              iconKey: "eid" },
+  "thanksgiving":     { month: 10, day: 27, name: "Thanksgiving",     iconKey: "thanksgiving" },
+  "diwali":           { month: 9,  day: 20, name: "Diwali",           iconKey: "diwali" },
+  "hanukkah":         { month: 11, day: 14, name: "Hanukkah",         iconKey: "hanukkah" },
+  "christmas":        { month: 11, day: 25, name: "Christmas",        iconKey: "christmas" },
+  "kwanzaa":          { month: 11, day: 26, name: "Kwanzaa",          iconKey: "kwanzaa" },
 };
 
 interface PlannerEvent {
   id: string;
   type: "birthday" | "holiday";
   label: string;
-  emoji: string;
+  iconKey: string;
   daysUntil: number;
   date: Date;
   friend: FriendWithId;
@@ -90,7 +105,7 @@ function computeEvents(friends: FriendWithId[]): PlannerEvent[] {
       const day   = parseInt(parts[2], 10);
       const next  = getNextOccurrence(month, day);
       if (next <= cutoff) {
-        events.push({ id: `bday-${friend.id}`, type: "birthday", label: "Birthday", emoji: "🎂", daysUntil: getDaysUntil(next), date: next, friend });
+        events.push({ id: `bday-${friend.id}`, type: "birthday", label: "Birthday", iconKey: "birthday", daysUntil: getDaysUntil(next), date: next, friend });
       }
     }
 
@@ -102,7 +117,7 @@ function computeEvents(friends: FriendWithId[]): PlannerEvent[] {
           if (!def) continue;
           const next = getNextOccurrence(def.month, def.day);
           if (next <= cutoff) {
-            events.push({ id: `holiday-${friend.id}-${hId}`, type: "holiday", label: def.name, emoji: def.emoji, daysUntil: getDaysUntil(next), date: next, friend });
+            events.push({ id: `holiday-${friend.id}-${hId}`, type: "holiday", label: def.name, iconKey: def.iconKey, daysUntil: getDaysUntil(next), date: next, friend });
           }
         }
       } catch { /* ignore */ }
@@ -112,12 +127,18 @@ function computeEvents(friends: FriendWithId[]): PlannerEvent[] {
   return events.sort((a, b) => a.daysUntil - b.daysUntil);
 }
 
+function getEventIcon(iconKey: string): LucideIcon {
+  if (iconKey === "birthday") return Cake;
+  return HOLIDAY_ICON_MAP[iconKey] ?? Gift;
+}
+
 function EventCard({ event, index, onAction, isOwnEvent = false }: { event: PlannerEvent; index: number; onAction: () => void; isOwnEvent?: boolean }) {
   const urgency = getUrgencyStyle(event.daysUntil);
   const name = isOwnEvent ? "You" : getUserDisplayName(event.friend);
   const firstName = isOwnEvent ? "Your" : name.split(" ")[0];
   const ActionIcon = isOwnEvent ? Share2 : Gift;
   const actionTitle = isOwnEvent ? "Share your wishlist" : `View ${name}'s wishlist`;
+  const EventIcon = getEventIcon(event.iconKey);
 
   return (
     <motion.div
@@ -128,19 +149,19 @@ function EventCard({ event, index, onAction, isOwnEvent = false }: { event: Plan
     <Card className={`transition-all ${urgency.card}`}>
       <CardContent className="p-4">
         <div className="flex items-center gap-3">
-          <div className="relative flex-shrink-0">
-            <Avatar className="h-11 w-11">
-              <AvatarImage src={event.friend.profileImageUrl || undefined} />
-              <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
-                {getUserInitials(event.friend)}
-              </AvatarFallback>
-            </Avatar>
-            <span className="absolute -bottom-1 -right-1 text-base leading-none">{event.emoji}</span>
-          </div>
+          <Avatar className="h-11 w-11 flex-shrink-0">
+            <AvatarImage src={event.friend.profileImageUrl || undefined} />
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
+              {getUserInitials(event.friend)}
+            </AvatarFallback>
+          </Avatar>
 
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-sm truncate">{name}</p>
-            <p className="text-xs text-muted-foreground">{event.label} · {formatDate(event.date)}</p>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <EventIcon className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+              {event.label} · {formatDate(event.date)}
+            </p>
           </div>
 
           <div className="flex items-center gap-2 flex-shrink-0">

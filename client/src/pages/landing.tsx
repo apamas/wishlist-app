@@ -1,4 +1,4 @@
-import { Gift, Leaf, Users, Shield, ArrowRight, Calendar, Star, Check } from "lucide-react";
+import { Gift, Leaf, Users, Shield, ArrowRight, Calendar, Star, Check, Cake, TreePine, Flame } from "lucide-react";
 import { WishlistBrand } from "@/components/wishlist-brand";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -116,9 +116,9 @@ export default function Landing() {
                   <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" /> Coming Up · Next 30 Days
                 </div>
                 {[
-                  { name: "Sarah M.", event: "Birthday 🎂", days: "2d", urgent: true },
-                  { name: "James K.", event: "Christmas 🎄", days: "12d", urgent: false },
-                  { name: "Priya S.", event: "Diwali 🪔", days: "28d", urgent: false },
+                  { name: "Sarah M.", event: "Birthday", days: "2d", urgent: true, Icon: Cake },
+                  { name: "James K.", event: "Christmas", days: "12d", urgent: false, Icon: TreePine },
+                  { name: "Priya S.", event: "Diwali", days: "28d", urgent: false, Icon: Flame },
                 ].map(item => (
                   <div key={item.name} className={`rounded-xl border p-3 flex items-center gap-3 ${item.urgent ? "border-orange-200 bg-orange-50 dark:border-orange-900 dark:bg-orange-950/30" : ""}`}>
                     <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
@@ -126,7 +126,10 @@ export default function Landing() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm">{item.name}</p>
-                      <p className="text-xs text-muted-foreground">{item.event}</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <item.Icon className="h-3 w-3" />
+                        {item.event}
+                      </p>
                     </div>
                     <Badge className={`text-xs font-semibold ${item.urgent ? "bg-orange-500 text-white" : "bg-primary text-primary-foreground"}`}>
                       {item.days}
