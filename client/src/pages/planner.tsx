@@ -72,7 +72,9 @@ function getDaysUntil(date: Date): number {
 }
 
 function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  const month = date.toLocaleDateString("en-US", { month: "long" });
+  const day = date.getDate();
+  return `${month.length > 4 ? date.toLocaleDateString("en-US", { month: "short" }) : month} ${day}`;
 }
 
 function getUrgencyStyle(days: number) {
