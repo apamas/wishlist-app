@@ -354,7 +354,7 @@ export default function Planner() {
                   <p className="text-xs text-muted-foreground leading-relaxed mb-3">
                     Connect your calendar to automatically add birthdays, holidays, and important events. You can also import birthdays from your contacts.
                   </p>
-                  <div className="flex gap-2 flex-wrap">
+                  <div className="flex gap-2">
                     <Button
                       size="sm"
                       className="gap-1.5"
