@@ -202,7 +202,7 @@ export default function Planner() {
             <Calendar className="h-6 w-6 text-primary" />
             Gift Planner
           </h1>
-          <p className="text-muted-foreground text-sm mt-1">Upcoming moments to celebrate with friends</p>
+          <p className="text-muted-foreground text-sm mt-1">Upcoming moments to celebrate with yourself and loved ones. </p>
         </div>
 
         {!isLoading && !hasOwnProfile && (
