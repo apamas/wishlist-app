@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { supabase } from "@/lib/supabase";
 import { WishlistBrand } from "@/components/wishlist-brand";
@@ -18,6 +18,10 @@ export default function AuthPage() {
   const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading } = useAuth();
 
+  useEffect(() => {
+    if (isAuthenticated) setLocation("/");
+  }, [isAuthenticated, setLocation]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -26,10 +30,7 @@ export default function AuthPage() {
     );
   }
 
-  if (isAuthenticated) {
-    setLocation("/");
-    return null;
-  }
+  if (isAuthenticated) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
