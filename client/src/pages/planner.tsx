@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { supabase } from "../lib/lib/supabase";
+import { SupabaseStatus } from "@/components/supabase-status";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Calendar, Gift, ChevronRight, Sparkles, Star, Users, Share2, Cake, Heart, Sun, Moon, Egg, Flower2, TreePine, Flame, CalendarPlus, Contact, type LucideIcon } from "lucide-react";
@@ -367,6 +367,11 @@ export default function Planner() {
               </Button>
             </div>
 
+          </div>
+        )}
+        {!isLoading && (
+          <div className="mt-8">
+            <SupabaseStatus />
           </div>
         )}
       </main>

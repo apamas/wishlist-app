@@ -1,0 +1,36 @@
+Goal: Verify and fix Supabase connection in this Vite + React + TSX Replit project, without removing the existing Replit Auth login flow yet.
+
+1) Environment variables
+- In the code, assume Supabase values must come from Vite env vars:
+  VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+- Search the repo for any usage of process.env.SUPABASE_* or SUPABASE_URL / SUPABASE_ANON_KEY and replace with import.meta.env.VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY where appropriate (client-side only).
+- Add defensive checks: if either env var is missing, log a clear error once and prevent createClient from throwing.
+
+2) Supabase client module
+- Ensure there is exactly one Supabase client initializer file. Prefer: client/src/lib/supabase.ts
+- If the current path is client/src/lib/lib/supabase.ts, consolidate to client/src/lib/supabase.ts and update imports accordingly across the app.
+- The file should export `supabase` from @supabase/supabase-js.
+- Ensure @supabase/supabase-js is installed and present in package.json.
+
+3) Connection verification (non-destructive)
+- Add a small dev-only “SupabaseStatus” component that:
+  - Shows whether VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY exist (boolean only, do not display full key)
+  - Calls supabase.auth.getSession()
+  - Calls a harmless request like: supabase.from("healthcheck").select("*").limit(1) BUT only if the table exists; otherwise show a message like “No healthcheck table found (ok)”.
+- Render this component on an existing page that I can reach after Replit login (Planner page is fine), but keep it visually small and easy to remove.
+
+4) Do NOT change authentication yet
+- Keep Replit Auth and the current /api/auth/user flow intact for now.
+- Do not refactor routing or replace login. Just ensure Supabase client connectivity works.
+
+5) Success criteria
+- App runs without crashing.
+- Browser console no longer shows: “supabaseUrl is required”.
+- SupabaseStatus shows:
+  - Env: URL true, ANON true
+  - Session call returns without error (error null or undefined is success)
+
+After completing, summarize:
+- What files were changed
+- Where the Supabase client lives
+- Where to remove the SupabaseStatus component later

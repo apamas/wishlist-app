@@ -376,17 +376,3 @@ export default function Demo() {
     </div>
   );
 }
-import { supabase } from "../lib/lib/supabase";
-
-async function testSignup() {
-  const { data, error } = await supabase.auth.signUp({
-    email: "testuser@example.com",
-    password: "password123"
-  });
-
-  console.log("signup result:", data, error);
-}
-
-<button onClick={testSignup}>
-  Create Supabase Test User
-</button>
