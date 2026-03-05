@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface WishlistBrandProps {
   animated?: boolean;
@@ -7,54 +7,104 @@ interface WishlistBrandProps {
 }
 
 export function WishlistBrand({ animated = false, textOnly = false, className = "" }: WishlistBrandProps) {
-  const clipRef = useRef<SVGRectElement>(null);
+  const textRef = useRef<SVGTextElement>(null);
   const iconClipRef = useRef<SVGRectElement>(null);
+  const [dashLen, setDashLen] = useState(1200);
+  const [offset, setOffset] = useState(animated ? 1200 : 0);
+  const [showFill, setShowFill] = useState(!animated);
+  const [fillOpacity, setFillOpacity] = useState(animated ? 0 : 1);
 
   useEffect(() => {
     if (!animated) return;
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      setOffset(0);
+      setShowFill(true);
+      setFillOpacity(1);
+      return;
+    }
 
-    const iconEl = iconClipRef.current;
-    if (iconEl) {
-      if (prefersReduced) {
-        iconEl.setAttribute("width", "60");
+    const el = textRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    let rafId: number;
+
+    let len: number;
+    try {
+      len = (el as any).getTotalLength?.() || 1200;
+    } catch {
+      len = 1200;
+    }
+    setDashLen(len);
+    setOffset(len);
+
+    const duration = 2000;
+    let start: number | null = null;
+    const ease = (t: number) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+    const frame = (ts: number) => {
+      if (cancelled) return;
+      if (!start) start = ts;
+      const progress = Math.min((ts - start) / duration, 1);
+      setOffset(len * (1 - ease(progress)));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(frame);
       } else {
-        iconEl.setAttribute("width", "0");
-        let start: number | null = null;
-        const duration = 400;
-        const ease = (t: number) => 1 - Math.pow(1 - t, 2);
-        const iconFrame = (ts: number) => {
-          if (!start) start = ts;
-          const progress = Math.min((ts - start) / duration, 1);
-          iconEl!.setAttribute("width", String(ease(progress) * 60));
-          if (progress < 1) requestAnimationFrame(iconFrame);
+        setShowFill(true);
+        let fadeStart: number | null = null;
+        const fadeDuration = 400;
+        const fadeFrame = (ts2: number) => {
+          if (cancelled) return;
+          if (!fadeStart) fadeStart = ts2;
+          const p = Math.min((ts2 - fadeStart) / fadeDuration, 1);
+          setFillOpacity(p);
+          if (p < 1) rafId = requestAnimationFrame(fadeFrame);
         };
-        requestAnimationFrame(iconFrame);
+        rafId = requestAnimationFrame(fadeFrame);
       }
+    };
+
+    const timer = setTimeout(() => { rafId = requestAnimationFrame(frame); }, 100);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      cancelAnimationFrame(rafId);
+    };
+  }, [animated]);
+
+  useEffect(() => {
+    if (!animated || textOnly) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const iconEl = iconClipRef.current;
+    if (!iconEl) return;
+
+    if (prefersReduced) {
+      iconEl.setAttribute("width", "60");
+      return;
     }
 
-    const textEl = clipRef.current;
-    if (textEl) {
-      if (prefersReduced) {
-        textEl.setAttribute("width", "220");
-        return;
-      }
-      textEl.setAttribute("width", "0");
-      const delay = 300;
-      const duration = 1200;
-      const ease = (t: number) => 1 - Math.pow(1 - t, 3);
-      let start: number | null = null;
-      const textFrame = (ts: number) => {
-        if (!start) start = ts;
-        const elapsed = ts - start;
-        if (elapsed < delay) { requestAnimationFrame(textFrame); return; }
-        const progress = Math.min((elapsed - delay) / duration, 1);
-        textEl!.setAttribute("width", String(ease(progress) * 220));
-        if (progress < 1) requestAnimationFrame(textFrame);
-      };
-      requestAnimationFrame(textFrame);
-    }
-  }, [animated]);
+    let cancelled = false;
+    let rafId: number;
+
+    iconEl.setAttribute("width", "0");
+    let start: number | null = null;
+    const duration = 400;
+    const ease = (t: number) => 1 - Math.pow(1 - t, 2);
+    const iconFrame = (ts: number) => {
+      if (cancelled) return;
+      if (!start) start = ts;
+      const progress = Math.min((ts - start) / duration, 1);
+      iconEl.setAttribute("width", String(ease(progress) * 60));
+      if (progress < 1) rafId = requestAnimationFrame(iconFrame);
+    };
+    rafId = requestAnimationFrame(iconFrame);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [animated, textOnly]);
 
   return (
     <div className={`flex flex-col items-center gap-2 ${className}`}>
@@ -77,24 +127,24 @@ export function WishlistBrand({ animated = false, textOnly = false, className = 
       )}
 
       <svg width="220" height="70" viewBox="0 0 220 70" fill="none" aria-label="WishList">
-        <defs>
-          <clipPath id="wl-text-clip">
-            <rect ref={clipRef} x="0" y="0" width={animated ? "0" : "220"} height="70" />
-          </clipPath>
-        </defs>
-        <g clipPath="url(#wl-text-clip)">
-          <text
-            x="110"
-            y="54"
-            textAnchor="middle"
-            fontFamily="'Dancing Script', cursive"
-            fontWeight="700"
-            fontSize="52"
-            fill="#4F6B5E"
-          >
-            WishList
-          </text>
-        </g>
+        <text
+          ref={textRef}
+          x="110"
+          y="54"
+          textAnchor="middle"
+          fontFamily="'Dancing Script', cursive"
+          fontWeight="700"
+          fontSize="52"
+          fill={showFill ? "#4F6B5E" : "transparent"}
+          fillOpacity={fillOpacity}
+          stroke="#4F6B5E"
+          strokeWidth={animated ? 1.5 : 0}
+          strokeDasharray={animated ? dashLen : undefined}
+          strokeDashoffset={animated ? offset : undefined}
+          style={{ paintOrder: "stroke fill" }}
+        >
+          WishList
+        </text>
       </svg>
     </div>
   );
