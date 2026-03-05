@@ -42,6 +42,8 @@ The server uses a modular structure with routes defined in server/routes.ts and 
 - **Provider**: Supabase Auth (email/password)
 - **Client**: `@supabase/supabase-js` on both client and server
 - **Token Flow**: Client gets JWT from Supabase, sends as Bearer token to API routes
+- **Login Page Features**: Password visibility toggle (eye icon), friendly error messages (mapped from Supabase errors), forgot password flow (sends reset email via `resetPasswordForEmail`), password recovery handling (detects `PASSWORD_RECOVERY` event and shows update password form)
+- **User ID Migration**: `/api/auth/user` handles migration from old Replit Auth IDs to Supabase UUIDs by looking up users by email and updating all related table references
 - **Server Middleware**: `server/supabase-auth.ts` verifies tokens via Supabase `auth.getUser()`
 - **User Data**: Stored in local PostgreSQL `users` table, keyed by Supabase user ID
 - **Login Page**: `client/src/pages/auth.tsx` — email/password form with sign up/log in toggle
