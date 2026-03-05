@@ -89,6 +89,12 @@ export async function registerRoutes(
       const userId = req.user.claims.sub;
       const email = req.user.claims.email;
       let user = await storage.getUserById(userId);
+      if (!user && email) {
+        user = await storage.getUserByEmail(email);
+        if (user) {
+          user = await storage.migrateUserId(user.id, userId);
+        }
+      }
       if (!user) {
         user = await storage.createUser({ id: userId, email });
       }

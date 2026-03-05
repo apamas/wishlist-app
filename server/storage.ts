@@ -34,7 +34,9 @@ export interface IStorage {
 
   searchUsers(query: string, excludeUserId: string): Promise<User[]>;
   getUserById(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(data: { id: string; email?: string | null }): Promise<User>;
+  migrateUserId(oldId: string, newId: string): Promise<User>;
   updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string; birthday?: string; holidaysJson?: string; profileImageUrl?: string }): Promise<User | undefined>;
   
   createFriendship(data: InsertFriendship): Promise<Friendship>;
@@ -187,6 +189,26 @@ class DatabaseStorage implements IStorage {
 
   async getUserById(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async migrateUserId(oldId: string, newId: string): Promise<User> {
+    await db.update(wishlists).set({ userId: newId }).where(eq(wishlists.userId, oldId));
+    await db.update(friendships).set({ requesterId: newId }).where(eq(friendships.requesterId, oldId));
+    await db.update(friendships).set({ addresseeId: newId }).where(eq(friendships.addresseeId, oldId));
+    await db.update(people).set({ userId: newId }).where(eq(people.userId, oldId));
+    await db.update(giftGroups).set({ ownerId: newId }).where(eq(giftGroups.ownerId, oldId));
+    await db.update(groupMembers).set({ userId: newId }).where(eq(groupMembers.userId, oldId));
+    await db.update(groupItems).set({ userId: newId }).where(eq(groupItems.userId, oldId));
+    await db.update(groupMatches).set({ giverId: newId }).where(eq(groupMatches.giverId, oldId));
+    await db.update(groupMatches).set({ receiverId: newId }).where(eq(groupMatches.receiverId, oldId));
+    await db.update(groupItemClaims).set({ claimerId: newId }).where(eq(groupItemClaims.claimerId, oldId));
+    const [user] = await db.update(users).set({ id: newId }).where(eq(users.id, oldId)).returning();
     return user;
   }
 
