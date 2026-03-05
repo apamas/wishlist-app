@@ -34,6 +34,7 @@ export interface IStorage {
 
   searchUsers(query: string, excludeUserId: string): Promise<User[]>;
   getUserById(id: string): Promise<User | undefined>;
+  createUser(data: { id: string; email?: string | null }): Promise<User>;
   updateUserProfile(userId: string, data: { firstName?: string; lastName?: string; email?: string; phone?: string; birthday?: string; holidaysJson?: string; profileImageUrl?: string }): Promise<User | undefined>;
   
   createFriendship(data: InsertFriendship): Promise<Friendship>;
@@ -186,6 +187,14 @@ class DatabaseStorage implements IStorage {
 
   async getUserById(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async createUser(data: { id: string; email?: string | null }): Promise<User> {
+    const [user] = await db.insert(users).values({
+      id: data.id,
+      email: data.email || null,
+    }).returning();
     return user;
   }
 

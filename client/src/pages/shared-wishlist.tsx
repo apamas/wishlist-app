@@ -78,7 +78,7 @@ export default function SharedWishlist() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button variant="outline" size="sm" asChild data-testid="button-create-own">
-              <a href="/api/login" className="gap-2">
+              <a href="/auth" className="gap-2">
                 Create Your Own
               </a>
             </Button>

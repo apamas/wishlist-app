@@ -66,7 +66,7 @@ export default function Onboarding() {
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
         toast({ title: "Session expired", description: "Please log in again.", variant: "destructive" });
-        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+        setTimeout(() => { window.location.href = "/auth"; }, 500);
         return;
       }
       toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });

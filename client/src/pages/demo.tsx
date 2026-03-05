@@ -293,7 +293,7 @@ export default function Demo() {
           You're viewing a demo — all data is sample data
         </p>
         <Button size="sm" variant="secondary" asChild data-testid="demo-banner-signup">
-          <a href="/api/login">Sign up free</a>
+          <a href="/auth">Sign up free</a>
         </Button>
       </div>
 
@@ -309,7 +309,7 @@ export default function Demo() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button size="sm" asChild data-testid="demo-header-signup">
-              <a href="/api/login">Sign up free</a>
+              <a href="/auth">Sign up free</a>
             </Button>
           </div>
         </div>

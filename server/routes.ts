@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
+import { supabaseAuth } from "./supabase-auth";
 import { registerObjectStorageRoutes, ObjectStorageService } from "./replit_integrations/object_storage";
 import { insertItemSchema, insertPurchaseSchema, updateItemSchema, insertGiftGroupSchema, insertGroupItemSchema, type Category, type SustainabilityInsight, type ConditionPreference } from "@shared/schema";
 import OpenAI from "openai";
@@ -82,11 +82,24 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  await setupAuth(app);
-  registerAuthRoutes(app);
   registerObjectStorageRoutes(app);
 
-  app.get("/api/wishlists", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/auth/user", supabaseAuth, async (req: any, res: Response) => {
+    try {
+      const userId = req.user.claims.sub;
+      const email = req.user.claims.email;
+      let user = await storage.getUserById(userId);
+      if (!user) {
+        user = await storage.createUser({ id: userId, email });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  app.get("/api/wishlists", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const wishlists = await storage.getWishlistsByUserId(userId);
@@ -97,7 +110,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/wishlists", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/wishlists", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { title, type } = req.body;
@@ -115,7 +128,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/wishlists/:id", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/wishlists/:id", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const wishlistId = parseInt(req.params.id);
@@ -145,7 +158,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/wishlists/:id", isAuthenticated, async (req: any, res: Response) => {
+  app.patch("/api/wishlists/:id", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const wishlistId = parseInt(req.params.id);
@@ -168,7 +181,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/wishlists/:id", isAuthenticated, async (req: any, res: Response) => {
+  app.delete("/api/wishlists/:id", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const wishlistId = parseInt(req.params.id);
@@ -190,7 +203,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/wishlists/:wishlistId/items", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/wishlists/:wishlistId/items", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const wishlistId = parseInt(req.params.wishlistId);
@@ -230,7 +243,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/items/:id", isAuthenticated, async (req: any, res: Response) => {
+  app.patch("/api/items/:id", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const itemId = parseInt(req.params.id);
@@ -265,7 +278,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/items/:id", isAuthenticated, async (req: any, res: Response) => {
+  app.delete("/api/items/:id", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const itemId = parseInt(req.params.id);
@@ -288,7 +301,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/items/copy-bulk", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/items/copy-bulk", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { itemIds, targetWishlistId } = req.body;
@@ -403,7 +416,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/users/profile", isAuthenticated, async (req: any, res: Response) => {
+  app.patch("/api/users/profile", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { firstName, lastName, email, phone, birthday, holidaysJson, profileImageUrl } = req.body;
@@ -441,7 +454,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/users/search", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/users/search", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const query = req.query.q as string;
@@ -458,7 +471,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/friends", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/friends", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const friends = await storage.getAcceptedFriends(userId);
@@ -469,7 +482,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/friends/requests", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/friends/requests", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const requests = await storage.getPendingFriendRequests(userId);
@@ -480,7 +493,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/friends/request", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/friends/request", supabaseAuth, async (req: any, res: Response) => {
     try {
       const requesterId = req.user.claims.sub;
       const { addresseeId } = req.body;
@@ -514,7 +527,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/friends/:id/accept", isAuthenticated, async (req: any, res: Response) => {
+  app.patch("/api/friends/:id/accept", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const friendshipId = parseInt(req.params.id);
@@ -535,7 +548,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/friends/:id/reject", isAuthenticated, async (req: any, res: Response) => {
+  app.patch("/api/friends/:id/reject", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const friendshipId = parseInt(req.params.id);
@@ -556,7 +569,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/friends/:id", isAuthenticated, async (req: any, res: Response) => {
+  app.delete("/api/friends/:id", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const friendshipId = parseInt(req.params.id);
@@ -571,7 +584,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/friends/:userId/wishlists", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/friends/:userId/wishlists", supabaseAuth, async (req: any, res: Response) => {
     try {
       const currentUserId = req.user.claims.sub;
       const friendUserId = req.params.userId;
@@ -608,7 +621,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/friends/:userId/items/:itemId/purchase", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/friends/:userId/items/:itemId/purchase", supabaseAuth, async (req: any, res: Response) => {
     try {
       const currentUserId = req.user.claims.sub;
       const friendUserId = req.params.userId;
@@ -682,7 +695,7 @@ export async function registerRoutes(
     return Math.round((b.getTime() - a.getTime()) / msPerDay);
   }
 
-  app.get("/api/planner/events", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/planner/events", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const now = new Date();
@@ -786,7 +799,7 @@ export async function registerRoutes(
   });
 
   // People management routes (gift recipients)
-  app.get("/api/people", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/people", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const peopleList = await storage.getPeopleByUserId(userId);
@@ -797,7 +810,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/people", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/people", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { name, birthday, relationship, notes } = req.body;
@@ -823,7 +836,7 @@ export async function registerRoutes(
 
   // ─── Groups ───────────────────────────────────────────
 
-  app.post("/api/groups", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/groups", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const validated = insertGiftGroupSchema.parse({ ...req.body, ownerId: userId });
@@ -840,7 +853,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/groups", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/groups", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const groups = await storage.getGroupsByUserId(userId);
@@ -855,7 +868,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/groups/:id", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/groups/:id", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const groupId = parseInt(req.params.id);
@@ -871,7 +884,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/groups/join", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/groups/join", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { inviteCode } = req.body;
@@ -888,7 +901,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/groups/:id/items", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/groups/:id/items", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const groupId = parseInt(req.params.id);
@@ -907,7 +920,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/groups/:id/items/:userId", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/groups/:id/items/:userId", supabaseAuth, async (req: any, res: Response) => {
     try {
       const currentUserId = req.user.claims.sub;
       const groupId = parseInt(req.params.id);
@@ -922,7 +935,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/groups/:id/items/:itemId", isAuthenticated, async (req: any, res: Response) => {
+  app.delete("/api/groups/:id/items/:itemId", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const groupId = parseInt(req.params.id);
@@ -940,7 +953,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/groups/:id/matches", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/groups/:id/matches", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const groupId = parseInt(req.params.id);
@@ -958,7 +971,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/groups/:id/my-match", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/groups/:id/my-match", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const groupId = parseInt(req.params.id);
@@ -976,7 +989,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/groups/:id/items/:itemId/claim", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/groups/:id/items/:itemId/claim", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const groupId = parseInt(req.params.id);
@@ -991,7 +1004,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/groups/:id/claims", isAuthenticated, async (req: any, res: Response) => {
+  app.get("/api/groups/:id/claims", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const groupId = parseInt(req.params.id);
@@ -1006,7 +1019,7 @@ export async function registerRoutes(
   });
 
   // Onboarding completion route
-  app.post("/api/users/onboarding/complete", isAuthenticated, async (req: any, res: Response) => {
+  app.post("/api/users/onboarding/complete", supabaseAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.claims.sub;
       const { holidays } = req.body;

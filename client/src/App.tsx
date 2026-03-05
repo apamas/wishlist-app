@@ -18,6 +18,7 @@ import Profile from "@/pages/profile";
 import Planner from "@/pages/planner";
 import Demo from "@/pages/demo";
 import Groups from "@/pages/groups";
+import AuthPage from "@/pages/auth";
 import { BottomNav } from "@/components/bottom-nav";
 import { SplashScreen } from "@/components/splash-screen";
 
@@ -70,6 +71,7 @@ function Router() {
         <Route path="/groups">{() => <AnimatedPage><Groups /></AnimatedPage>}</Route>
         <Route path="/groups/:id">{() => <AnimatedPage><Groups /></AnimatedPage>}</Route>
         <Route path="/shared/:token">{() => <AnimatedPage><SharedWishlist /></AnimatedPage>}</Route>
+        <Route path="/auth">{() => <AnimatedPage><AuthPage /></AnimatedPage>}</Route>
         <Route path="/demo">{() => <AnimatedPage><Demo /></AnimatedPage>}</Route>
         <Route>{() => <AnimatedPage><NotFound /></AnimatedPage>}</Route>
       </Switch>

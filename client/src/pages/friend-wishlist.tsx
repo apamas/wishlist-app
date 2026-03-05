@@ -70,7 +70,7 @@ export default function FriendWishlist() {
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
         toast({ title: "Unauthorized", description: "Logging in again...", variant: "destructive" });
-        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+        setTimeout(() => { window.location.href = "/auth"; }, 500);
         return;
       }
       toast({ title: "Error", description: error.message || "Failed to mark purchase.", variant: "destructive" });

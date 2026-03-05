@@ -5,7 +5,7 @@
 A full-stack wishlist web application that enables users to create, manage, and share wishlists with friends and family. The app features sustainability insights powered by AI, gift purchase coordination to prevent duplicate gifts, and support for categorizing items as products, experiences, or second-hand goods.
 
 Key features:
-- User authentication via Replit Auth (OpenID Connect)
+- User authentication via Supabase Auth (email/password)
 - Multiple wishlists per user with different types (General, Baby Registry, Wedding, Housewarming, Birthday)
 - Shareable token-based links for each wishlist
 - Item management with sustainability tracking (materials, new vs second-hand)
@@ -39,11 +39,15 @@ The frontend follows a mobile-first design approach with consistent spacing unit
 The server uses a modular structure with routes defined in server/routes.ts and database operations abstracted through a storage layer in server/storage.ts.
 
 ### Authentication
-- **Provider**: Replit Auth using OpenID Connect
-- **Session Storage**: PostgreSQL-backed sessions via connect-pg-simple
-- **User Data**: Stored in users table with auto-generated UUIDs
+- **Provider**: Supabase Auth (email/password)
+- **Client**: `@supabase/supabase-js` on both client and server
+- **Token Flow**: Client gets JWT from Supabase, sends as Bearer token to API routes
+- **Server Middleware**: `server/supabase-auth.ts` verifies tokens via Supabase `auth.getUser()`
+- **User Data**: Stored in local PostgreSQL `users` table, keyed by Supabase user ID
+- **Login Page**: `client/src/pages/auth.tsx` — email/password form with sign up/log in toggle
+- **Auth Hook**: `client/src/hooks/use-auth.ts` — uses `onAuthStateChange` subscription
 
-Authentication is handled through passport.js with OIDC strategy, providing secure session-based authentication.
+Note: Replit Auth (OIDC/Passport) code still exists in `server/replit_integrations/auth/` but is no longer wired up in routes.
 
 ### Data Storage
 - **Database**: PostgreSQL (provisioned via Replit)
@@ -51,7 +55,7 @@ Authentication is handled through passport.js with OIDC strategy, providing secu
 - **Migrations**: Managed via drizzle-kit with output to /migrations directory
 
 Core tables:
-- users: User accounts from Replit Auth (includes birthday, onboardingCompleted, holidaysJson for preferences)
+- users: User accounts keyed by Supabase user ID (includes birthday, onboardingCompleted, holidaysJson for preferences)
 - sessions: Session storage for authentication
 - wishlists: User wishlists with unique share tokens
 - items: Wishlist items with sustainability metadata
@@ -85,18 +89,18 @@ The AI feature is non-blocking; the app functions fully without AI responses. In
 
 ### Third-Party Services
 - **OpenAI API**: Sustainability insights generation (gpt model via Replit AI Integrations)
-- **Replit Auth**: User authentication via OpenID Connect
+- **Supabase Auth**: User authentication (email/password)
 - **PostgreSQL**: Primary database (DATABASE_URL environment variable)
 
 ### Environment Variables Required
 - `DATABASE_URL`: PostgreSQL connection string
+- `VITE_SUPABASE_URL`: Supabase project URL (used by client and server)
+- `VITE_SUPABASE_ANON_KEY`: Supabase anonymous/public key (used by client and server)
 - `SESSION_SECRET`: Secret for session encryption
 - `AI_INTEGRATIONS_OPENAI_API_KEY`: OpenAI API key via Replit
 - `AI_INTEGRATIONS_OPENAI_BASE_URL`: OpenAI base URL via Replit
-- `ISSUER_URL`: Replit OIDC issuer (defaults to https://replit.com/oidc)
-- `REPL_ID`: Replit environment identifier
 
 ### Key NPM Dependencies
 - Frontend: React, TanStack Query, wouter, react-hook-form, zod, shadcn/ui components
-- Backend: Express, Drizzle ORM, passport, openid-client, connect-pg-simple
+- Backend: Express, Drizzle ORM, @supabase/supabase-js
 - Shared: Zod for validation, drizzle-zod for schema-to-validation generation

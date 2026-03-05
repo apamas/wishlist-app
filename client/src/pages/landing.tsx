@@ -16,7 +16,7 @@ export default function Landing() {
 
         <div className="flex flex-col items-center gap-4">
           <Button size="lg" asChild className="gap-2" data-testid="button-get-started">
-            <a href="/api/login">
+            <a href="/auth">
               Get Started
               <ArrowRight className="h-4 w-4" />
             </a>

@@ -13,7 +13,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function Header() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const { theme, setTheme } = useTheme();
 
   return (
@@ -76,11 +76,13 @@ export function Header() {
                   {theme === "light" ? "Dark Mode" : "Light Mode"}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <a href="/api/logout" className="cursor-pointer" data-testid="button-logout">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Log out
-                  </a>
+                <DropdownMenuItem
+                  onClick={() => logout()}
+                  className="cursor-pointer"
+                  data-testid="button-logout"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Log out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -88,7 +90,7 @@ export function Header() {
           
           {!isLoading && !user && (
             <Button asChild data-testid="button-login">
-              <a href="/api/login">Log in</a>
+              <a href="/auth">Log in</a>
             </Button>
           )}
         </div>
