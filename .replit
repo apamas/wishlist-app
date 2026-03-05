@@ -45,5 +45,3 @@ integrations = ["javascript_log_in_with_replit:2.0.0", "javascript_database:1.0.
 [userenv]
 
 [userenv.shared]
-SUPABASE_URL = "https://uapbkjkvyylbogofhawb.supabase.co"
-SUPABASE_ANON_KEY = "sb_publishable_4dmqH9R3uC09toZN_CvUww_9GQQKsg0"

@@ -1,4 +1,6 @@
 import { Switch, Route, useLocation } from "wouter";
+import { supabase } from "./lib/lib/supabase";
+import { useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -22,6 +24,15 @@ import { BottomNav } from "@/components/bottom-nav";
 import { SplashScreen } from "@/components/splash-screen";
 
 function HomePage() {
+  useEffect(() => {
+    const testConnection = async () => {
+      const { data, error } = await supabase.auth.getSession();
+      console.log("Supabase session:", data);
+      console.log("Supabase error:", error);
+    };
+
+    testConnection();
+  }, []);
   const { user, isLoading } = useAuth();
 
   if (isLoading) {

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { supabase } from "../lib/lib/supabase";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Calendar, Gift, ChevronRight, Sparkles, Star, Users, Share2, Cake, Heart, Sun, Moon, Egg, Flower2, TreePine, Flame, CalendarPlus, Contact, type LucideIcon } from "lucide-react";
