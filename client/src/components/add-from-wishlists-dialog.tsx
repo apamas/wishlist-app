@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { getApiBase } from "@/lib/api";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/auth-utils";
 import type { Wishlist, Item } from "@shared/schema";
@@ -44,7 +45,7 @@ export function AddFromWishlistsDialog({
   const { data: browsingWishlist, isLoading: browsingLoading } = useQuery<WishlistWithItems>({
     queryKey: ["/api/wishlists", browsingWishlistId],
     queryFn: async () => {
-      const res = await fetch(`/api/wishlists/${browsingWishlistId}`, { credentials: "include" });
+      const res = await fetch(getApiBase() + `/api/wishlists/${browsingWishlistId}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch wishlist");
       return res.json();
     },

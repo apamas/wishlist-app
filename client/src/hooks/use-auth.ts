@@ -1,13 +1,14 @@
 import { useEffect, useState, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { getApiBase } from "@/lib/api";
 import type { User } from "@shared/models/auth";
 import type { Session } from "@supabase/supabase-js";
 
 async function fetchUser(session: Session | null): Promise<User | null> {
   if (!session?.access_token) return null;
 
-  const response = await fetch("/api/auth/user", {
+  const response = await fetch(getApiBase() + "/api/auth/user", {
     headers: {
       Authorization: `Bearer ${session.access_token}`,
     },

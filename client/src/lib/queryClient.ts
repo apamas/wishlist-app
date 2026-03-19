@@ -1,5 +1,6 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { getApiBase } from "@/lib/api";
 
 async function getAuthHeaders(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
@@ -25,7 +26,7 @@ export async function apiRequest(
   const headers: Record<string, string> = { ...authHeaders };
   if (data) headers["Content-Type"] = "application/json";
 
-  const res = await fetch(url, {
+  const res = await fetch(getApiBase() + url, {
     method,
     headers,
     body: data ? JSON.stringify(data) : undefined,
@@ -42,7 +43,8 @@ export const getQueryFn: <T>(options: {
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
     const authHeaders = await getAuthHeaders();
-    const res = await fetch(queryKey.join("/") as string, {
+    const path = queryKey.join("/") as string;
+    const res = await fetch(getApiBase() + path, {
       headers: authHeaders,
     });
 

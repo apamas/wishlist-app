@@ -48,6 +48,7 @@ import { Label } from "@/components/ui/label";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { getApiBase } from "@/lib/api";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/auth-utils";
 import { QueryError } from "@/components/query-error";
@@ -99,7 +100,7 @@ export default function Dashboard() {
   const { data: selectedWishlist, isLoading: wishlistLoading, error: wishlistError, refetch: refetchWishlist } = useQuery<WishlistWithItems>({
     queryKey: ["/api/wishlists", selectedWishlistId],
     queryFn: async () => {
-      const res = await fetch(`/api/wishlists/${selectedWishlistId}`, { credentials: "include" });
+      const res = await fetch(getApiBase() + `/api/wishlists/${selectedWishlistId}`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch wishlist");
       return res.json();
     },

@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { getApiBase } from "@/lib/api";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/auth-utils";
 import { useRoute, useLocation } from "wouter";
@@ -48,7 +49,7 @@ export default function FriendWishlist() {
   const { data: friendData, isLoading, error } = useQuery<FriendWishlistsData>({
     queryKey: ["/api/friends", friendUserId, "wishlists"],
     queryFn: async () => {
-      const res = await fetch(`/api/friends/${friendUserId}/wishlists`, { credentials: "include" });
+      const res = await fetch(getApiBase() + `/api/friends/${friendUserId}/wishlists`, { credentials: "include" });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.message || "Failed to fetch wishlists");

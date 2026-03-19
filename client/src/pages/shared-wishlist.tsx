@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
+import { getApiBase } from "@/lib/api";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Wishlist, Item, GiftingMethod } from "@shared/schema";
 
@@ -33,7 +34,7 @@ export default function SharedWishlist() {
   const { data: wishlist, isLoading, error } = useQuery<SharedWishlist>({
     queryKey: ["/api/shared", token],
     queryFn: async () => {
-      const res = await fetch(`/api/shared/${token}`);
+      const res = await fetch(getApiBase() + `/api/shared/${token}`);
       if (!res.ok) throw new Error("Failed to load wishlist");
       return res.json();
     },

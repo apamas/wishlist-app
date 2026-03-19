@@ -99,8 +99,12 @@ The AI feature is non-blocking; the app functions fully without AI responses. In
 - `VITE_SUPABASE_URL`: Supabase project URL (used by client and server)
 - `VITE_SUPABASE_ANON_KEY`: Supabase anonymous/public key (used by client and server)
 - `SESSION_SECRET`: Secret for session encryption
-- `AI_INTEGRATIONS_OPENAI_API_KEY`: OpenAI API key via Replit
-- `AI_INTEGRATIONS_OPENAI_BASE_URL`: OpenAI base URL via Replit
+- `OPENAI_API_KEY` or `AI_INTEGRATIONS_OPENAI_API_KEY`: OpenAI API key (for sustainability insights)
+- `AI_INTEGRATIONS_OPENAI_BASE_URL`: (optional) OpenAI base URL
+- `VITE_APP_URL`: (optional) Public app URL for password-reset redirect (e.g. `https://your-site.netlify.app`)
+- `VITE_API_URL`: (optional) Backend URL when frontend is on another host (e.g. Netlify); leave unset when API and frontend are same origin
+
+For deploying off Replit (GitHub, Netlify, Render), see **DEPLOYMENT.md**.
 
 ### Key NPM Dependencies
 - Frontend: React, TanStack Query, wouter, react-hook-form, zod, shadcn/ui components

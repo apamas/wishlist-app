@@ -89,7 +89,9 @@ app.use((req, res, next) => {
     {
       port,
       host: "0.0.0.0",
-      reusePort: true,
+      // `reusePort` can fail on some Windows setups with `ENOTSUP`.
+      // Disabling it makes local dev more reliable.
+      reusePort: false,
     },
     () => {
       log(`serving on port ${port}`);

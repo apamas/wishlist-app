@@ -1,0 +1,15 @@
+# Frontend-only deploy for Netlify.
+# The API must be hosted separately (e.g. Render, Railway) and VITE_API_URL set below.
+
+[build]
+  command = "npm run build:client"
+  publish = "dist/public"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Redirect SPA routes to index.html (Wouter client-side routing)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

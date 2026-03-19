@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { getApiBase } from "@/lib/api";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/auth-utils";
 import { useLocation } from "wouter";
@@ -44,7 +45,7 @@ export default function Friends() {
     queryKey: ["/api/users/search", searchQuery],
     queryFn: async () => {
       if (searchQuery.length < 2) return [];
-      const res = await fetch(`/api/users/search?q=${encodeURIComponent(searchQuery)}`, { credentials: "include" });
+      const res = await fetch(getApiBase() + `/api/users/search?q=${encodeURIComponent(searchQuery)}`, { credentials: "include" });
       if (!res.ok) throw new Error("Search failed");
       return res.json();
     },

@@ -99,8 +99,11 @@ export default function AuthPage() {
     setLoading(true);
 
     try {
+      const appOrigin =
+        (import.meta.env.VITE_APP_URL as string | undefined)?.replace(/\/$/, "") ||
+        window.location.origin;
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth`,
+        redirectTo: `${appOrigin}/auth`,
       });
       if (resetError) {
         setError(friendlyError(resetError.message));
