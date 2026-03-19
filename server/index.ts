@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import cors from "cors";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
@@ -10,6 +11,18 @@ declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
   }
+}
+
+// CORS: allow frontend origin when split-deploying (e.g. Netlify frontend → Railway API)
+const frontendOrigin = process.env.FRONTEND_ORIGIN;
+const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(",").map((o) => o.trim()).filter(Boolean);
+if (frontendOrigin || (allowedOrigins && allowedOrigins.length > 0)) {
+  app.use(
+    cors({
+      origin: frontendOrigin || allowedOrigins,
+      credentials: true,
+    })
+  );
 }
 
 app.use(
@@ -74,7 +87,10 @@ app.use((req, res, next) => {
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
   if (process.env.NODE_ENV === "production") {
-    serveStatic(app);
+    // API-only mode: skip static when frontend is served elsewhere (e.g. Netlify)
+    if (process.env.SERVE_STATIC !== "false") {
+      serveStatic(app);
+    }
   } else {
     const { setupVite } = await import("./vite");
     await setupVite(httpServer, app);
@@ -85,10 +101,14 @@ app.use((req, res, next) => {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
+  // Local dev on Windows: binding to 0.0.0.0 can cause ENOTSUP; use HOST=127.0.0.1 or default to 127.0.0.1 when not in production
+  const host =
+    process.env.HOST ||
+    (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
   httpServer.listen(
     {
       port,
-      host: "0.0.0.0",
+      host,
       // `reusePort` can fail on some Windows setups with `ENOTSUP`.
       // Disabling it makes local dev more reliable.
       reusePort: false,
